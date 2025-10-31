@@ -1,0 +1,22 @@
+name: Build
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v3
+        with:
+          dotnet-version: "9.0.10"
+
+      - name: Build project
+        run: dotnet build vitani-api
+
+      # - name: Run tests
+      # run: dotnet test vitani-tests
