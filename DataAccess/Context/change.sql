@@ -15,4 +15,11 @@ CREATE TABLE Customers(
 -- Issue: 39
 Insert INTO Customers (CustomerID, [Name], [Address], PhoneNumber, Email, VATNumber,DeactivationDate)
 values
-('CUST001', 'EAAA', 'Soenderhøj 30','123-456-7890','eaa@mail.com','911', NULL);
+('CUST001', 'EAAA', 'Soenderhï¿½j 30','123-456-7890','eaa@mail.com','911', NULL);
+
+
+#3
+-- Issue: 39
+INSERT INTO Customers (CustomerID, [Name], [Address], PhoneNumber, Email, VATNumber, DeactivationDate)
+VALUES
+('CUST002', 'Jane Doe', '123 Main Street', '555-123-4567', 'jane.doe@example.com', '912', NULL);
