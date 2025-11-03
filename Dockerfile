@@ -6,7 +6,7 @@ COPY . ./
 RUN dotnet restore
 
 # Build and publish a release
-RUN dotnet publish -c Release -o out
+RUN dotnet publish OneView-API -c Release -o out
 
 FROM mcr.microsoft.com/dotnet/aspnet:9.0
 WORKDIR /App

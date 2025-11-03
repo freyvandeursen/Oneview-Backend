@@ -1,0 +1,7 @@
+.github
+.idea
+Test
+.dockerignore
+.gitignore
+docker-compose
+README.md
