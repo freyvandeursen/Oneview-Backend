@@ -35,7 +35,7 @@ jobs:
           username: root
           key: ${{ secrets.HETZNER_PRIVATE_KEY }}
           source: "hetzner/docker-compose.yml"
-          target: "docker-compose.yml"
+          target: "/var/www/oneview/docker-compose.yml"
 
       - name: Deploy to Hetzner
         uses: appleboy/ssh-action@v0.1.6
@@ -44,6 +44,7 @@ jobs:
           username: root
           key: ${{ secrets.HETZNER_PRIVATE_KEY }}
           script: |
+            cd /var/www/oneview
             docker login ghcr.io -u ${{ github.repository_owner }} -p ${{ secrets.TOKEN }}
             docker compose pull
             docker compose up -d
