@@ -18,3 +18,4 @@ services:
 
 networks:
   vitani_network:
+    name: vitani_network
