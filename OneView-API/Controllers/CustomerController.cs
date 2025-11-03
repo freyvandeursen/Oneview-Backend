@@ -4,7 +4,7 @@ using BusinessLogic.Service;
 
 namespace OneView_API.Controllers
 {
-    [Route("api/[controller]")]
+    [Route("[controller]")]
     [ApiController]
     public class CustomerController : ControllerBase
     {
@@ -18,7 +18,8 @@ namespace OneView_API.Controllers
                 var customer = CustomerService.GetCustomerById(id);
                 if (customer == null)
                 {
-                    return NotFound(new ProblemDetails {
+                    return NotFound(new ProblemDetails
+                    {
                         Title = "Customer Not Found",
                         Detail = $"No customer found with ID {id}.",
                         Status = StatusCodes.Status404NotFound
@@ -41,7 +42,8 @@ namespace OneView_API.Controllers
             {
                 if (dtoCustomer == null)
                 {
-                    return BadRequest(new ProblemDetails {
+                    return BadRequest(new ProblemDetails
+                    {
                         Title = "Invalid Customer Data",
                         Detail = "The customer data provided is null.",
                         Status = StatusCodes.Status400BadRequest
