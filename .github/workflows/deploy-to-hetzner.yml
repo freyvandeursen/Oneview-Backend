@@ -26,9 +26,16 @@ jobs:
         uses: docker/build-push-action@v5
         with:
           push: true
-          tags: ghcr.io/${{ github.repository_owner }}/vitani-api:latest
-          cache-from: type=registry,ref=ghcr.io/${{ github.repository_owner }}/vitani-api:cache
-          cache-to: type=registry,ref=ghcr.io/${{ github.repository_owner }}/vitani-api:cache,mode=max
+          tags: ghcr.io/${{ github.repository_owner }}/oneview-backend:latest
+
+      - name: Copy Docker Compose file to Hetzner
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.HETZNER_IP }}
+          username: root
+          key: ${{ secrets.HETZNER_PRIVATE_KEY }}
+          source: "hetzner/docker-compose.yml"
+          target: "docker-compose.yml"
 
       - name: Deploy to Hetzner
         uses: appleboy/ssh-action@v0.1.6
@@ -38,14 +45,8 @@ jobs:
           key: ${{ secrets.HETZNER_PRIVATE_KEY }}
           script: |
             docker login ghcr.io -u ${{ github.repository_owner }} -p ${{ secrets.TOKEN }}
-            docker pull ghcr.io/${{ github.repository_owner }}/vitani-api:latest
-
-            if [ $(docker ps -q -f name=vitani-api) ]; then
-              docker stop vitani-api
-              docker rm vitani-api
-            fi
-
-            docker run -d -p 8080:8080 --name vitani-api ghcr.io/${{ github.repository_owner }}/vitani-api:latest
+            docker-compose pull
+            docker-compose up -d
 
       - name: Notify on discord
         uses: appleboy/discord-action@v1.2.0
