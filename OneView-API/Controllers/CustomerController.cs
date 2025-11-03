@@ -1,0 +1,59 @@
+﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using BusinessLogic.Service;
+
+namespace OneView_API.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    public class CustomerController : ControllerBase
+    {
+        [HttpGet("{id}")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public IActionResult GetCustomerById(int id)
+        {
+            try
+            {
+                var customer = CustomerService.GetCustomerById(id);
+                if (customer == null)
+                {
+                    return NotFound(new ProblemDetails {
+                        Title = "Customer Not Found",
+                        Detail = $"No customer found with ID {id}.",
+                        Status = StatusCodes.Status404NotFound
+                    });
+                }
+                return Ok(customer);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Internal server error: {ex.Message}");
+            }
+        }
+
+        [HttpPost]
+        [ProducesResponseType(StatusCodes.Status201Created)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        public IActionResult AddCustomer([FromBody] DTO.Customer.DTOCustomer dtoCustomer)
+        {
+            try
+            {
+                if (dtoCustomer == null)
+                {
+                    return BadRequest(new ProblemDetails {
+                        Title = "Invalid Customer Data",
+                        Detail = "The customer data provided is null.",
+                        Status = StatusCodes.Status400BadRequest
+                    });
+                }
+                CustomerService.AddCustomer(dtoCustomer);
+                return CreatedAtAction(nameof(GetCustomerById), new { id = dtoCustomer.Id }, dtoCustomer);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Internal server error: {ex.Message}");
+            }
+        }
+    }
+}
