@@ -23,3 +23,8 @@ values
 INSERT INTO Customers (CustomerID, [Name], [Address], PhoneNumber, Email, VATNumber, DeactivationDate)
 VALUES
 ('CUST002', 'Jane Doe', '123 Main Street', '555-123-4567', 'jane.doe@example.com', '912', NULL);
+
+
+#4
+-- Issue: 39
+DELETE FROM Customers where CustomerID = 'CUST002';
