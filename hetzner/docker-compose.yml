@@ -6,7 +6,7 @@ services:
       - vitani_network
     ports:
       - "1433:1433"
-  backend:
+  oneview-backend:
     image: ghcr.io/nilshilmarn/oneview-backend:latest
     container_name: oneview-backend
     ports:

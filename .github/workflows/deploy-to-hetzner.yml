@@ -45,8 +45,8 @@ jobs:
           key: ${{ secrets.HETZNER_PRIVATE_KEY }}
           script: |
             docker login ghcr.io -u ${{ github.repository_owner }} -p ${{ secrets.TOKEN }}
-            docker-compose pull
-            docker-compose up -d
+            docker compose pull
+            docker compose up -d
 
       - name: Notify on discord
         uses: appleboy/discord-action@v1.2.0
