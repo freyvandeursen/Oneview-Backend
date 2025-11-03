@@ -1,14 +1,6 @@
 services:
-  sqlserver:
-    image: mcr.microsoft.com/mssql/server:2025-latest
-    container_name: sqlserver
-    environment:
-      - ACCEPT_EULA="Y"
-      - MSSQL_SA_PASSWORD="vitani123!"
+  db:
+    image: ghcr.io/nilshilmarn/oneview-db:latest
+    container_name: oneview-db
     ports:
       - "1433:1433"
-    volumes:
-      - sqlserverdata:/var/opt/mssql
-
-volumes:
-  sqlserverdata:
