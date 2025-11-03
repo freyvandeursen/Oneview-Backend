@@ -18,7 +18,7 @@ namespace DataAccess.Context
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
-            string server = "localhost";
+            string server = "157.180.33.76";
             string database = "OneView";
             string user = "OneViewApp";
             string password = "LiC8ri7NVyQj8kifxuwJ";
