@@ -8,20 +8,19 @@ namespace OneView_API.Controllers
     [ApiController]
     public class CustomerController : ControllerBase
     {
-        [HttpGet("{id}")]
+        [HttpGet("{CustomerId}")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public IActionResult GetCustomerById(int id)
+        public IActionResult GetCustomerById(string CustomerId)
         {
             try
             {
-                var customer = CustomerService.GetCustomerById(id);
+                var customer = CustomerService.GetCustomerById(CustomerId);
                 if (customer == null)
                 {
-                    return NotFound(new ProblemDetails
-                    {
+                    return NotFound(new ProblemDetails {
                         Title = "Customer Not Found",
-                        Detail = $"No customer found with ID {id}.",
+                        Detail = $"No customer found with ID {CustomerId}.",
                         Status = StatusCodes.Status404NotFound
                     });
                 }
@@ -50,7 +49,7 @@ namespace OneView_API.Controllers
                     });
                 }
                 CustomerService.AddCustomer(dtoCustomer);
-                return CreatedAtAction(nameof(GetCustomerById), new { id = dtoCustomer.Id }, dtoCustomer);
+                return CreatedAtAction(nameof(GetCustomerById), new { id = dtoCustomer.CustomerId }, dtoCustomer);
             }
             catch (Exception ex)
             {

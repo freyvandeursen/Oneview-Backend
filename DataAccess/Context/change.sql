@@ -15,7 +15,8 @@ CREATE TABLE Customers(
 -- Issue: 39
 Insert INTO Customers (CustomerID, [Name], [Address], PhoneNumber, Email, VATNumber,DeactivationDate)
 values
-('CUST001', 'EAAA', 'Soenderhï¿½j 30','123-456-7890','eaa@mail.com','911', NULL);
+('CUST001', 'EAAA', 'Soenderhøj 30','123-456-7890','eaa@mail.com','911', NULL);
+
 
 
 #3
@@ -28,3 +29,4 @@ VALUES
 #4
 -- Issue: 39
 DELETE FROM Customers where CustomerID = 'CUST002';
+

@@ -11,10 +11,10 @@ namespace BusinessLogic.Service
 {
     public static class CustomerService
     {
-        public static DTOCustomer? GetCustomerById(int id)
+        public static DTOCustomer? GetCustomerById(string CustomerId)
         {
             IIdbCustomer db = new CustomerRepo();
-            return db.GetCustomerById(id);
+            return db.GetCustomerById(CustomerId);
         }
 
         public static void AddCustomer(DTOCustomer dtoCustomer)

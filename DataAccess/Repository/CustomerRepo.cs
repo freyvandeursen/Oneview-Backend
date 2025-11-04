@@ -7,17 +7,19 @@ using DataAccess.Model;
 using DTO.Customer;
 using DataAccess.Mapper;
 using DataAccess.Interface;
+using System.Globalization;
+
 
 namespace DataAccess.Repository
 {
-    public class CustomerRepo: IIdbCustomer
+    public class CustomerRepo : IIdbCustomer
     {
 
-        public CustomerRepo() 
+        public CustomerRepo()
         {
             var path = Path.Combine(AppContext.BaseDirectory, "Context", "change.sql");
             using (var db = new Context.DBData())
-            Context.ChangeSqlExecutor.ApplyPendingChanges(db, path);
+                Context.ChangeSqlExecutor.ApplyPendingChanges(db, path);
         }
         public void AddCustomer(DTOCustomer dtoCustomer)
         {
@@ -36,15 +38,15 @@ namespace DataAccess.Repository
                 }
             }
         }
+        public DTOCustomer? GetCustomerById(string CustomerId)
 
-        public DTOCustomer? GetCustomerById(int id)
         {
             using (var db = new Context.DBData())
             {
                 try
                 {
                     Customer customer = (Customer)(from c in db.Set<Customer>()
-                                                   where c.Id == id
+                                                   where c.CustomerId == CustomerId
                                                    select c).FirstOrDefault()!;
 
                     // Not found should be handled by the caller.

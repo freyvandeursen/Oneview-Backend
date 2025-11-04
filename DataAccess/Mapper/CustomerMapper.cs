@@ -13,8 +13,8 @@ namespace DataAccess.Mapper
         {
             return new DTOCustomer
             {
-                Id = customer.Id,
-                CustomerID = customer.CustomerID,
+                //Id = customer.Id,
+                CustomerId = customer.CustomerId,
                 Name = customer.Name,
                 Address = customer.Address,
                 Email = customer.Email,
@@ -28,11 +28,12 @@ namespace DataAccess.Mapper
             return new Model.Customer
             {
                 Id = 0, // Id is set to 0 for new records; database will assign the actual Id
-                CustomerID = dtoCustomer.CustomerID,
+                CustomerId = dtoCustomer.CustomerId,
                 Name = dtoCustomer.Name,
                 Address = dtoCustomer.Address,
                 Email = dtoCustomer.Email,
                 PhoneNumber = dtoCustomer.PhoneNumber,
+                VATNumber = dtoCustomer.VATNumber,
                 DeactivationDate = dtoCustomer.DeactivationDate
             };
         }
@@ -41,12 +42,13 @@ namespace DataAccess.Mapper
         {
             return new Model.Customer
             {
-                Id = dtoCustomer.Id,
-                CustomerID = dtoCustomer.CustomerID,
+                //Id = dtoCustomer.Id,
+                CustomerId = dtoCustomer.CustomerId,
                 Name = dtoCustomer.Name,
                 Address = dtoCustomer.Address,
                 Email = dtoCustomer.Email,
                 PhoneNumber = dtoCustomer.PhoneNumber,
+                VATNumber = dtoCustomer.VATNumber,
                 DeactivationDate = dtoCustomer.DeactivationDate
             };
         }
