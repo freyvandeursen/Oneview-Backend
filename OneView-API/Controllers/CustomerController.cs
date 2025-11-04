@@ -74,7 +74,7 @@ namespace OneView_API.Controllers
                     });
                 }
                 CustomerService.AddCustomer(dtoCustomer);
-                return CreatedAtAction(nameof(GetCustomerById), new { id = dtoCustomer.CustomerId }, dtoCustomer);
+                return CreatedAtAction(nameof(GetCustomerById), new { CustomerId = dtoCustomer.CustomerId }, dtoCustomer);
             }
             catch (Exception ex)
             {
