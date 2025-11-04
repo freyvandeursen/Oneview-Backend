@@ -32,6 +32,31 @@ namespace OneView_API.Controllers
             }
         }
 
+        [HttpGet]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public IActionResult GetCustomers()
+        {
+            try
+            {
+                var customers = CustomerService.GetCustomers();
+                if (customers == null)
+                {
+                    return NotFound(new ProblemDetails
+                    {
+                        Title = "No Customers Found",
+                        Detail = "There are no customers in the database.",
+                        Status = StatusCodes.Status404NotFound
+                    });
+                }
+                return Ok(customers);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Internal server error: {ex.Message}");
+            }
+        }
+
         [HttpPost]
         [ProducesResponseType(StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]

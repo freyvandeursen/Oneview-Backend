@@ -10,7 +10,7 @@ namespace DataAccess.Interface
     {
         // Define method signatures for customer-related database operations
         void AddCustomer(DTO.Customer.DTOCustomer dtoCustomer);
+        List<DTO.Customer.DTOCustomer> GetCustomers();
         DTO.Customer.DTOCustomer? GetCustomerById(string CustomerId);
-
     }
 }

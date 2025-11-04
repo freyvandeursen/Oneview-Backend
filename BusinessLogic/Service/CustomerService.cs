@@ -17,6 +17,12 @@ namespace BusinessLogic.Service
             return db.GetCustomerById(CustomerId);
         }
 
+        public static List<DTOCustomer> GetCustomers()
+        {
+            IIdbCustomer db = new CustomerRepo();
+            return db.GetCustomers();
+        }
+
         public static void AddCustomer(DTOCustomer dtoCustomer)
         {
             IIdbCustomer db = new CustomerRepo();

@@ -7,8 +7,9 @@ using DataAccess.Model;
 using DTO.Customer;
 using DataAccess.Mapper;
 using DataAccess.Interface;
+using System.Data.Common;
 using System.Globalization;
-
+using Microsoft.IdentityModel.Tokens;
 
 namespace DataAccess.Repository
 {
@@ -62,5 +63,25 @@ namespace DataAccess.Repository
             }
         }
 
+        public List<DTOCustomer> GetCustomers()
+        {
+            using (var db = new Context.DBData())
+            {
+                try
+                {
+                    var customers = db.Set<Customer>()
+                        .Select(c => CustomerMapper.ToDTO(c))
+                        .ToList();
+
+                    // Not found should be handled by the caller.
+                    return customers.IsNullOrEmpty() ? null : customers;
+                }
+                catch (DbException ex)
+                {
+                    Console.WriteLine($"Database error retrieving customers: {ex.Message}");
+                    throw new Exception("Failed to retrieve customers due to a database error.", ex);
+                }
+            }
+        }
     }
 }
