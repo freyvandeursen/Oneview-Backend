@@ -46,9 +46,9 @@ namespace DataAccess.Repository
             {
                 try
                 {
-                    Customer customer = (Customer)(from c in db.Set<Customer>()
+                    Customer? customer = (from c in db.Set<Customer>()
                                                    where c.CustomerId == CustomerId
-                                                   select c).FirstOrDefault()!;
+                                                   select c).FirstOrDefault();
 
                     // Not found should be handled by the caller.
                     if (customer == null) return null;
@@ -63,23 +63,50 @@ namespace DataAccess.Repository
             }
         }
 
-        public List<DTOCustomer> GetCustomers()
+        public List<DTOCustomer>? GetCustomers()
         {
             using (var db = new Context.DBData())
             {
                 try
                 {
-                    var customers = db.Set<Customer>()
-                        .Select(c => CustomerMapper.ToDTO(c))
-                        .ToList();
+                    var customers = (
+                        from c in db.Customers
+                        select c).ToList();
 
                     // Not found should be handled by the caller.
-                    return customers.IsNullOrEmpty() ? null : customers;
+                    if (customers == null || customers.Count == 0) return null;
+                    return CustomerMapper.ToDTO(customers);
                 }
                 catch (DbException ex)
                 {
                     Console.WriteLine($"Database error retrieving customers: {ex.Message}");
                     throw new Exception("Failed to retrieve customers due to a database error.", ex);
+                }
+            }
+        }
+        public bool UpdateCustomer(DTOCustomer dtoCustomer)
+        {
+            using (var db = new Context.DBData())
+            {
+                try
+                {
+                    Customer? customer = (from c in db.Set<Customer>()
+                                         where c.CustomerId == dtoCustomer.CustomerId
+                                         select c).FirstOrDefault();
+
+                    // Not found should be handled by the caller.
+                    if (customer == null) return false;
+
+                    customer = CustomerMapper.DTOToModel(dtoCustomer, customer);
+                    db.Update(customer);
+                    db.SaveChanges();
+                    return true;
+
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"Error updating customer: {ex.Message}");
+                    throw new Exception("Failed to update customer", ex);
                 }
             }
         }

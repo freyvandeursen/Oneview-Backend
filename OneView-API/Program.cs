@@ -1,10 +1,35 @@
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
 builder.Services.AddControllers();
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+
+// En random key til signing af token!
+// TODO: Skal selvfølgelig flyttes til appsettings eller .env eller noget
+const string JwtKey = "this_is_a_super_secret_key_12345678";
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidIssuer = "OneViewAPI",
+            ValidAudience = "OneViewClient",
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(JwtKey))
+        };
+
+    });
 
 // Add CORS
 builder.Services.AddCors(options =>
@@ -25,19 +50,25 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment() || app.Environment.IsProduction())
 {
     app.UseSwagger();
-    app.UseSwaggerUI();
+    app.UseSwaggerUI(c =>
+    {
+        c.RoutePrefix = "swagger"; // UI at /swagger
+        c.SwaggerEndpoint("/swagger/v1/swagger.json", "OneView API v1"); // absolute, unambiguous
+    });
 }
 
 app.UseHttpsRedirection();
 
+
+app.UseAuthentication();
+
 // IMPORTANT: CORS must come before authorization and endpoints
 app.UseCors("AllowFrontend");
 
-app.UseAuthorization();
 
 app.MapControllers();
 
-// This ensures OPTIONS requests are allowed (if youâ€™re not already handling them in controllers)
+// This ensures OPTIONS requests are allowed (if you’re not already handling them in controllers)
 app.Use(async (context, next) =>
 {
     if (context.Request.Method == "OPTIONS")
