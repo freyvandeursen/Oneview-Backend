@@ -1,4 +1,5 @@
-﻿using System;
+﻿using DTO.Customer;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -12,5 +13,6 @@ namespace DataAccess.Interface
         void AddCustomer(DTO.Customer.DTOCustomer dtoCustomer);
         List<DTO.Customer.DTOCustomer> GetCustomers();
         DTO.Customer.DTOCustomer? GetCustomerById(string CustomerId);
+        bool UpdateCustomer(DTOCustomer dtoCustomer);
     }
 }
