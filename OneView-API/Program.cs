@@ -1,10 +1,35 @@
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
 builder.Services.AddControllers();
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+
+// En random key til signing af token!
+// TODO: Skal selvfølgelig flyttes til appsettings eller .env eller noget
+const string JwtKey = "this_is_a_super_secret_key_12345678";
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidIssuer = "OneViewAPI",
+            ValidAudience = "OneViewClient",
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(JwtKey))
+        };
+
+    });
 
 // Add CORS
 builder.Services.AddCors(options =>
@@ -30,10 +55,12 @@ if (app.Environment.IsDevelopment() || app.Environment.IsProduction())
 
 app.UseHttpsRedirection();
 
+
+app.UseAuthentication();
+
 // IMPORTANT: CORS must come before authorization and endpoints
 app.UseCors("AllowFrontend");
 
-app.UseAuthorization();
 
 app.MapControllers();
 

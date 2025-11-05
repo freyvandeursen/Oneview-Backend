@@ -1,6 +1,8 @@
 ﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using BusinessLogic.Service;
+using DTO.Customer;
 
 namespace OneView_API.Controllers
 {
@@ -9,6 +11,7 @@ namespace OneView_API.Controllers
     public class CustomerController : ControllerBase
     {
         [HttpGet("{CustomerId}")]
+        [Authorize] // <-- Brugeren skal være authenticated (rolle er underordnet)
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public IActionResult GetCustomerById(string CustomerId)
@@ -58,12 +61,14 @@ namespace OneView_API.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = "Admin")] // <-- Brugeren skal være authenticated som ADMIN
         [ProducesResponseType(StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        public IActionResult AddCustomer([FromBody] DTO.Customer.DTOCustomer dtoCustomer)
+        public IActionResult AddCustomer([FromBody] DTOCustomer dtoCustomer)
         {
             try
             {
+
                 if (dtoCustomer == null)
                 {
                     return BadRequest(new ProblemDetails
