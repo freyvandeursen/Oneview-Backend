@@ -12,7 +12,7 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 // En random key til signing af token!
-// TODO: Skal selvfølgelig flyttes til appsettings eller .env eller noget
+// TODO: Skal selvfÃ¸lgelig flyttes til appsettings eller .env eller noget
 const string JwtKey = "this_is_a_super_secret_key_12345678";
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -59,16 +59,15 @@ if (app.Environment.IsDevelopment() || app.Environment.IsProduction())
 
 app.UseHttpsRedirection();
 
-
-app.UseAuthentication();
-
 // IMPORTANT: CORS must come before authorization and endpoints
 app.UseCors("AllowFrontend");
 
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapControllers();
 
-// This ensures OPTIONS requests are allowed (if you’re not already handling them in controllers)
+// This ensures OPTIONS requests are allowed (if youâ€™re not already handling them in controllers)
 app.Use(async (context, next) =>
 {
     if (context.Request.Method == "OPTIONS")
