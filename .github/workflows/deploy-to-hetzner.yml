@@ -48,6 +48,7 @@ jobs:
             docker login ghcr.io -u ${{ github.repository_owner }} -p ${{ secrets.TOKEN }}
             docker compose pull
             docker compose up -d --no-deps oneview-backend
+            docker image prune -f
 
       - name: Notify on discord
         uses: appleboy/discord-action@v1.2.0

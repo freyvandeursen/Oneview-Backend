@@ -18,4 +18,5 @@ services:
 
 networks:
   vitani_network:
+    external: true
     name: vitani_network
