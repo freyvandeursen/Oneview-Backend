@@ -31,6 +31,11 @@ namespace BusinessLogic.Service
 
         public void AddCustomer(DTOCustomer dtoCustomer)
         {
+
+            if (_customerRepository.GetCustomerById(dtoCustomer.CustomerId) != null)
+            {
+                throw new ArgumentException($"Customer with ID {dtoCustomer.CustomerId} already exists.");
+            }
             _customerRepository.AddCustomer(dtoCustomer);
         }
 
