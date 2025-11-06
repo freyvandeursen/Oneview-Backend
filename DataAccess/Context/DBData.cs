@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -49,6 +49,9 @@ namespace DataAccess.Context
                     IssueID = "#39",
                     ReleaseDate = DateTime.Now
                 });
+            modelBuilder.Ignore<Customer>();
+
+
         }
 
         public DbSet<DataAccess.Model.DBVersion> Versions { get; set; }
