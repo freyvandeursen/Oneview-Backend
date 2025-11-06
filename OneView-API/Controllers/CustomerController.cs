@@ -82,6 +82,15 @@ namespace OneView_API.Controllers
                 CustomerService.AddCustomer(dtoCustomer);
                 return CreatedAtAction(nameof(GetCustomerById), new { CustomerId = dtoCustomer.CustomerId }, dtoCustomer);
             }
+            catch (ArgumentException argEx)
+            {
+                return BadRequest(new ProblemDetails
+                {
+                    Title = "Customer Already Exists",
+                    Detail = argEx.Message,
+                    Status = StatusCodes.Status400BadRequest
+                });
+            }
             catch (Exception ex)
             {
                 return StatusCode(500, $"Internal server error: {ex.Message}");

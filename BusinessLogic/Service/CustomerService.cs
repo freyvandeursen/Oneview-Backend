@@ -26,6 +26,11 @@ namespace BusinessLogic.Service
         public static void AddCustomer(DTOCustomer dtoCustomer)
         {
             IIdbCustomer db = new CustomerRepo();
+
+            if (db.GetCustomerById(dtoCustomer.CustomerId) != null)
+            {
+                throw new ArgumentException ($"Customer with ID {dtoCustomer.CustomerId} already exists.");
+            }
             db.AddCustomer(dtoCustomer);
         }
         public static void DeactivateCustomer(string CustomerId, DateTime? DeactivationDate)
