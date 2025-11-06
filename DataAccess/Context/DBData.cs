@@ -49,7 +49,7 @@ namespace DataAccess.Context
                     IssueID = "#39",
                     ReleaseDate = DateTime.Now
                 });
-            modelBuilder.Ignore<Customer>();
+          //  modelBuilder.Ignore<Customer>();
 
 
         }
