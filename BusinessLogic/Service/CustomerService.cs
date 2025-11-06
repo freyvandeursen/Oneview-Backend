@@ -6,42 +6,47 @@ using System.Threading.Tasks;
 using DataAccess.Interface;
 using DTO.Customer;
 using DataAccess.Repository;
+using BusinessLogic.Interface;
 
 namespace BusinessLogic.Service
 {
-    public static class CustomerService
+    public class CustomerService : ICustomerService
     {
-        public static DTOCustomer? GetCustomerById(string CustomerId)
+        private readonly ICustomerRepository _customerRepository;
+
+        public CustomerService(ICustomerRepository customerRepository)
         {
-            IIdbCustomer db = new CustomerRepo();
-            return db.GetCustomerById(CustomerId);
+            _customerRepository = customerRepository;
         }
 
-        public static List<DTOCustomer>? GetCustomers()
+        public DTOCustomer? GetCustomerById(string CustomerId)
         {
-            IIdbCustomer db = new CustomerRepo();
-            return db.GetCustomers();
+            return _customerRepository.GetCustomerById(CustomerId);
         }
 
-        public static void AddCustomer(DTOCustomer dtoCustomer)
+        public List<DTOCustomer>? GetCustomers()
         {
-            IIdbCustomer db = new CustomerRepo();
-            db.AddCustomer(dtoCustomer);
+            return _customerRepository.GetCustomers();
         }
-        public static void DeactivateCustomer(string CustomerId, DateTime? DeactivationDate)
+
+        public void AddCustomer(DTOCustomer dtoCustomer)
         {
-            IIdbCustomer db = new CustomerRepo();
-            DTOCustomer? customer = db.GetCustomerById(CustomerId);
+            _customerRepository.AddCustomer(dtoCustomer);
+        }
+
+        public void DeactivateCustomer(string CustomerId, DateTime? DeactivationDate)
+        {
+            var customer = _customerRepository.GetCustomerById(CustomerId);
             if (customer == null)
             {
                 throw new Exception($"Customer with ID {CustomerId} not found.");
             }
             customer.DeactivationDate = DeactivationDate;
-            if (!db.UpdateCustomer(customer)) 
+            if (!_customerRepository.UpdateCustomer(customer))
             {
                 throw new Exception($"Failed to deactivate customer with ID {CustomerId}.");
             }
-            
+
         }
     }
 }

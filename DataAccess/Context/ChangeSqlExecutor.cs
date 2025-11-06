@@ -11,7 +11,7 @@ namespace DataAccess.Context
 {
     internal class ChangeSqlExecutor
     {
-        public static void ApplyPendingChanges(DBData context, string changeSqlPath)
+        public static void ApplyPendingChanges(Database context, string changeSqlPath)
         {
             int dbVersion = DatabaseVersionHelper.GetHighestDatabaseVersion(context);
             int fileVersion = ChangeSqlHelper.GetHighestChangeNumber(changeSqlPath);

@@ -7,12 +7,12 @@ using System.Threading.Tasks;
 
 namespace DataAccess.Interface
 {
-    public interface IIdbCustomer
+    public interface ICustomerRepository
     {
         // Define method signatures for customer-related database operations
-        void AddCustomer(DTO.Customer.DTOCustomer dtoCustomer);
-        List<DTO.Customer.DTOCustomer> GetCustomers();
-        DTO.Customer.DTOCustomer? GetCustomerById(string CustomerId);
+        void AddCustomer(DTOCustomer dtoCustomer);
+        List<DTOCustomer>? GetCustomers();
+        DTOCustomer? GetCustomerById(string CustomerId);
         bool UpdateCustomer(DTOCustomer dtoCustomer);
     }
 }

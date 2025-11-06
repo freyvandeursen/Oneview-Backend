@@ -8,17 +8,14 @@ using DataAccess.Model;
 
 namespace DataAccess.Context
 {
-    internal class DBData : DbContext
+    internal class Database : DbContext
     {
-        internal DBData()
-        {
-            bool created = Database.EnsureCreated();
-            Console.WriteLine($"Database created: {created}");
-        }
+        public DbSet<DBVersion> Versions { get; set; }
+        public DbSet<Customer> Customers { get; set; }
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
-            string server = "oneview-db";
+            string server = "localhost";
             //string server = "mssql.local";
             string database = "OneView";
             string user = "OneViewApp";
@@ -30,7 +27,8 @@ namespace DataAccess.Context
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            modelBuilder.Entity<DataAccess.Model.DBVersion>(entity =>
+
+            modelBuilder.Entity<DBVersion>(entity =>
             {
                 entity.ToTable("Versions");
                 entity.HasKey(e => e.Id);
@@ -41,20 +39,15 @@ namespace DataAccess.Context
                 entity.HasIndex(e => e.VersionNo).IsUnique(); // To avoid duplicate versions
             });
 
-            modelBuilder.Entity<DBVersion>().HasData(
-                new DBVersion
-                {
-                    Id = 1,
-                    VersionNo = 0,
-                    IssueID = "#39",
-                    ReleaseDate = DateTime.Now
-                });
-            modelBuilder.Ignore<Customer>();
-
+            modelBuilder.Entity<Customer>(entity =>
+            {
+                entity.ToTable("Customers");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.CustomerId).IsRequired();
+                entity.Property(e => e.Name).IsRequired();
+                entity.Property(e => e.Address).IsRequired();
+            });
 
         }
-
-        public DbSet<DataAccess.Model.DBVersion> Versions { get; set; }
-        public DbSet<DataAccess.Model.Customer> Customers { get; set; }
     }
 }

@@ -3,21 +3,35 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Microsoft.Data.SqlClient;
 
 namespace DataAccess.Context
 {
     internal class DatabaseVersionHelper
     {
-        internal static int GetHighestDatabaseVersion(DBData context)
+        internal static int GetHighestDatabaseVersion(Database context)
         {
-            var current = context.Versions
-                .OrderByDescending(v => v.ReleaseDate)
-                .FirstOrDefault();
+            try
+            {
+                var current = context.Versions
+                    .OrderByDescending(v => v.ReleaseDate)
+                    .FirstOrDefault();
 
-            if (current == null)
-                return 0; // Handle case where no versions exist
+                if (current == null)
+                {
+                    return 0;
+                }
 
-            return current.VersionNo;
+                return current.VersionNo;
+            }
+            catch (SqlException ex) when (ex.Number == 208)
+            {
+                return 0;
+            }
+            catch (Exception)
+            {
+                throw;
+            }
         }
     }
 }

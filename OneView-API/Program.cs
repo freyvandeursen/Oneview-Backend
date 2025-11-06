@@ -1,15 +1,20 @@
+using BusinessLogic;
+using DataAccess;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi.Models;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddBusinessLogicServies();
+builder.Services.AddDataAccessServices();
+
 // Add services to the container.
-
 builder.Services.AddControllers();
-
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+
 
 // En random key til signing af token!
 // TODO: Skal selvfølgelig flyttes til appsettings eller .env eller noget
@@ -47,14 +52,13 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
+// Run the Database updater
+DataAccess.DepenencyInjection.ApplyDatabaseUpdates(app.Services);
+
 if (app.Environment.IsDevelopment() || app.Environment.IsProduction())
 {
     app.UseSwagger();
-    app.UseSwaggerUI(c =>
-    {
-        c.RoutePrefix = "swagger"; // UI at /swagger
-        c.SwaggerEndpoint("/swagger/v1/swagger.json", "OneView API v1"); // absolute, unambiguous
-    });
+    app.UseSwaggerUI();
 }
 
 app.UseHttpsRedirection();

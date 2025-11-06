@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using OneView_API.DTO;
 using OneView_API.BLL;
+using BusinessLogic.Interface;
 
 namespace OneView_API.Controllers
 {
@@ -8,7 +9,12 @@ namespace OneView_API.Controllers
     [Route("[controller]")]
     public class LoginController : ControllerBase
     {
-        private readonly LoginService _loginService = new();
+        private readonly ILoginService _loginService;
+
+        public LoginController(ILoginService loginService)
+        {
+            _loginService = loginService;
+        }
 
         [HttpPost]
         public IActionResult Login([FromBody] LoginRequest request)

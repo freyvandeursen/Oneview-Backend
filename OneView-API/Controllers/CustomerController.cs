@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using BusinessLogic.Service;
 using DTO.Customer;
+using BusinessLogic.Interface;
 
 namespace OneView_API.Controllers
 {
@@ -10,6 +11,13 @@ namespace OneView_API.Controllers
     [ApiController]
     public class CustomerController : ControllerBase
     {
+        private readonly ICustomerService _customerService;
+
+        public CustomerController(ICustomerService customerService)
+        {
+            _customerService = customerService;
+        }
+
         [HttpGet("{CustomerId}")]
         //[Authorize] // <-- Brugeren skal være authenticated (rolle er underordnet)
         [ProducesResponseType(StatusCodes.Status200OK)]
@@ -18,7 +26,7 @@ namespace OneView_API.Controllers
         {
             try
             {
-                var customer = CustomerService.GetCustomerById(CustomerId);
+                var customer = _customerService.GetCustomerById(CustomerId);
                 if (customer == null)
                 {
                     return NotFound(new ProblemDetails
@@ -43,7 +51,7 @@ namespace OneView_API.Controllers
         {
             try
             {
-                var customers = CustomerService.GetCustomers();
+                var customers = _customerService.GetCustomers();
                 if (customers == null)
                 {
                     return NotFound(new ProblemDetails
@@ -79,7 +87,7 @@ namespace OneView_API.Controllers
                         Status = StatusCodes.Status400BadRequest
                     });
                 }
-                CustomerService.AddCustomer(dtoCustomer);
+                _customerService.AddCustomer(dtoCustomer);
                 return CreatedAtAction(nameof(GetCustomerById), new { CustomerId = dtoCustomer.CustomerId }, dtoCustomer);
             }
             catch (Exception ex)
@@ -94,7 +102,7 @@ namespace OneView_API.Controllers
         {
             try
             {
-                CustomerService.DeactivateCustomer(CustomerId, DeactivationDate);
+                _customerService.DeactivateCustomer(CustomerId, DeactivationDate);
                 return Ok();
             }
             catch (Exception ex)
@@ -110,7 +118,7 @@ namespace OneView_API.Controllers
         {
             try
             {
-                CustomerService.DeactivateCustomer(CustomerId, null);
+                _customerService.DeactivateCustomer(CustomerId, null);
                 return Ok();
             }
             catch (Exception ex)

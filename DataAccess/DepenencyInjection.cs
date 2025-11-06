@@ -1,0 +1,59 @@
+using Amazon.Runtime;
+using Amazon.S3;
+using DataAccess.Context;
+using DataAccess.Interface;
+using DataAccess.Repository;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace DataAccess
+{
+
+    public static class DepenencyInjection
+    {
+        public static IServiceCollection AddDataAccessServices(this IServiceCollection services)
+        {
+
+            services.AddDbContext<Database>();
+
+            services.AddSingleton<IAmazonS3>(s =>
+            {
+                return new AmazonS3Client(
+            "",
+            "",
+            ""
+          );
+            });
+
+            services.AddScoped<IS3Repository, S3Repository>();
+            services.AddScoped<ICustomerRepository, CustomerRepository>();
+
+            return services;
+        }
+
+
+        public static void ApplyDatabaseUpdates(IServiceProvider servies)
+        {
+
+            using (var scope = servies.CreateScope())
+            {
+                var serviceProvider = scope.ServiceProvider;
+
+                try
+                {
+                    var dbContext = serviceProvider.GetRequiredService<Database>();
+                    var path = Path.Combine(AppContext.BaseDirectory, "Context", "change.sql");
+                    ChangeSqlExecutor.ApplyPendingChanges(dbContext, path);
+                    Console.WriteLine("Database updates applied successfully.");
+                }
+                catch (Exception)
+                {
+                    Console.WriteLine("An error occurred while applying database updates.");
+                    throw;
+                }
+            }
+
+        }
+
+    }
+
+}

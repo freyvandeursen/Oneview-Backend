@@ -1,3 +1,5 @@
+using BusinessLogic.Interface;
+using DataAccess.Interface;
 using Microsoft.IdentityModel.Tokens;
 using OneView_API.DLA;
 using OneView_API.DTO;
@@ -7,14 +9,19 @@ using System.Text;
 
 namespace OneView_API.BLL
 {
-    public class LoginService
+    public class LoginService : ILoginService
     {
-        private readonly UserRepository _userRepository = new();
 
         // Secret KEY
         // TODO: move to appsettings in prod
         private const string JwtKey = "this_is_a_super_secret_key_12345678"; // 32+ chars
 
+        private readonly IUserRepository _userRepository;
+
+        public LoginService(IUserRepository userRepository)
+        {
+            _userRepository = userRepository;
+        }
         public LoginResponse Authenticate(LoginRequest request)
         {
             if (request == null || string.IsNullOrEmpty(request.Username) || string.IsNullOrEmpty(request.Password))
