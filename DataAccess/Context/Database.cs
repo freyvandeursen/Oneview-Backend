@@ -15,7 +15,7 @@ namespace DataAccess.Context
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
-            string server = "localhost";
+            string server = "oneview-db";
             //string server = "mssql.local";
             string database = "OneView";
             string user = "OneViewApp";
