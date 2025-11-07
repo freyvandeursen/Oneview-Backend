@@ -5,22 +5,24 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using DataAccess.Model;
+using Microsoft.Extensions.Configuration;
 
 namespace DataAccess.Context
 {
     internal class Database : DbContext
     {
+        private readonly IConfiguration _configuration;
         public DbSet<DBVersion> Versions { get; set; }
         public DbSet<Customer> Customers { get; set; }
 
+        public Database(IConfiguration configuration)
+        {
+            _configuration = configuration;
+        }
+
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
-            string server = "oneview-db";
-            //string server = "mssql.local";
-            string database = "OneView";
-            string user = "OneViewApp";
-            string password = "LiC8ri7NVyQj8kifxuwJ";
-            string connectionString = $"Server={server};Database={database};User Id={user};Password={password};Encrypt=True;TrustServerCertificate=True;";
+            var connectionString = _configuration.GetConnectionString("DefaultConnection");
             optionsBuilder.UseSqlServer(connectionString);
             optionsBuilder.LogTo(Console.WriteLine, Microsoft.Extensions.Logging.LogLevel.Information);
         }
