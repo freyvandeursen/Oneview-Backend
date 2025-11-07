@@ -10,5 +10,4 @@ namespace BusinessLogic.Interface
         public void AddCustomer(DTOCustomer dtoCustomer);
         public void DeactivateCustomer(string CustomerId, DateTime? DeactivationDate);
     }
-
 }
