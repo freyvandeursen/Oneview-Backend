@@ -11,8 +11,21 @@ namespace DataAccess.Context
 {
     internal class Database : DbContext
     {
+        private readonly IConfiguration _configuration;
         public DbSet<DBVersion> Versions { get; set; }
         public DbSet<Customer> Customers { get; set; }
+
+        public Database(IConfiguration configuration)
+        {
+            _configuration = configuration;
+        }
+
+        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+        {
+            var connectionString = _configuration.GetConnectionString("DefaultConnection");
+            optionsBuilder.UseSqlServer(connectionString);
+            optionsBuilder.LogTo(Console.WriteLine, Microsoft.Extensions.Logging.LogLevel.Information);
+        }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
