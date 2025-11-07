@@ -19,6 +19,7 @@ CREATE TABLE Customers(
     Email VARCHAR(50),
     VATNumber VARCHAR(50),
     DeactivationDate DATETIME
+);
 
 #3
 -- Issue 29;
