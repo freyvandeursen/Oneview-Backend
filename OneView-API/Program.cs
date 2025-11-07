@@ -7,7 +7,7 @@ using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddBusinessLogicServies();
+builder.Services.AddBusinessLogicServices();
 builder.Services.AddDataAccessServices();
 
 // Add services to the container.
