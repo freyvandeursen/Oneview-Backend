@@ -4,7 +4,7 @@ CREATE TABLE Versions (
 Id int PRIMARY KEY IDENTITY(1,1),
 VersionNo int UNIQUE NOT NULL,
 IssueID nvarchar(50) NOT NULL,
-ReleaseDate datetime2 NOT NULL,
+ReleaseDate datetime2 NOT NULL
 );
 
 
@@ -19,7 +19,6 @@ CREATE TABLE Customers(
     Email VARCHAR(50),
     VATNumber VARCHAR(50),
     DeactivationDate DATETIME
-);
 
 #3
 -- Issue 29;
