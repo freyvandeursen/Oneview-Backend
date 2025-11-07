@@ -3,6 +3,8 @@ using Amazon.S3;
 using DataAccess.Context;
 using DataAccess.Interface;
 using DataAccess.Repository;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using OneView_API.DLA;
 
@@ -14,7 +16,12 @@ namespace DataAccess
         public static IServiceCollection AddDataAccessServices(this IServiceCollection services)
         {
 
-            services.AddDbContext<Database>();
+            services.AddDbContext<Database>((serviceProvider, options) =>
+            {
+                var connection = serviceProvider.GetRequiredService<IConfiguration>();
+                options.UseSqlServer(connection.GetConnectionString("DefaultConnection"));
+                options.LogTo(Console.WriteLine, Microsoft.Extensions.Logging.LogLevel.Information);
+            });
 
             services.AddSingleton<IAmazonS3>(s =>
             {
