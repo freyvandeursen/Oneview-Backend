@@ -45,7 +45,6 @@ VALUES
 ('CUST019', 'ATP', 'Kongens V�nge 8, Hiller�d', '666-444-777', 'atp@example.com', '929', NULL),
 ('CUST020', 'SDU', 'Campusvej 55, Odense M', '777-555-888', 'sdu@example.com', '930', NULL),
 ('CUST021', 'Region Sj�lland', 'All�en 15, Sor�', '999-777-000', 'regionsj@example.com', '932', NULL);
-COMMIT TRAN;
 
 
 
