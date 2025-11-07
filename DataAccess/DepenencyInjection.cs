@@ -4,6 +4,7 @@ using DataAccess.Context;
 using DataAccess.Interface;
 using DataAccess.Repository;
 using Microsoft.Extensions.DependencyInjection;
+using OneView_API.DLA;
 
 namespace DataAccess
 {
@@ -26,6 +27,7 @@ namespace DataAccess
 
             services.AddScoped<IS3Repository, S3Repository>();
             services.AddScoped<ICustomerRepository, CustomerRepository>();
+            services.AddScoped<IUserRepository, UserRepository>();
 
             return services;
         }
