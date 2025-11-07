@@ -16,12 +16,7 @@ namespace DataAccess
         public static IServiceCollection AddDataAccessServices(this IServiceCollection services)
         {
 
-            services.AddDbContext<Database>((serviceProvider, options) =>
-            {
-                var connection = serviceProvider.GetRequiredService<IConfiguration>();
-                options.UseSqlServer(connection.GetConnectionString("DefaultConnection"));
-                options.LogTo(Console.WriteLine, Microsoft.Extensions.Logging.LogLevel.Information);
-            });
+            services.AddDbContext<Database>();
 
             services.AddSingleton<IAmazonS3>(s =>
             {

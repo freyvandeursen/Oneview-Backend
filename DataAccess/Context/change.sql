@@ -22,7 +22,7 @@ CREATE TABLE Customers(
 );
 
 #3
--- Issue 29;
+-- Issue: 29
 INSERT INTO Customers (CustomerID, [Name], [Address], PhoneNumber, Email ,VATNumber, DeactivationDate)
 VALUES
 ('CUST001', 'EAAA', 'Soenderh�j 30', '123-456-7890', 'eaa@mail.com', '911', NULL),
