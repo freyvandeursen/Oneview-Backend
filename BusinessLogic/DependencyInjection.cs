@@ -1,6 +1,5 @@
 using BusinessLogic.Interface;
 using BusinessLogic.Service;
-using DataAccess;
 using Microsoft.Extensions.DependencyInjection;
 using OneView_API.BLL;
 
@@ -14,6 +13,7 @@ namespace BusinessLogic
         {
             services.AddScoped<ICustomerService, CustomerService>();
             services.AddScoped<ILoginService, LoginService>();
+            services.AddScoped<IHealthService, HealthService>();
             return services;
         }
 

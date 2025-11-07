@@ -28,6 +28,7 @@ namespace DataAccess
             services.AddScoped<IS3Repository, S3Repository>();
             services.AddScoped<ICustomerRepository, CustomerRepository>();
             services.AddScoped<IUserRepository, UserRepository>();
+            services.AddScoped<IHealthRepository, HealthRepository>();
 
             return services;
         }
