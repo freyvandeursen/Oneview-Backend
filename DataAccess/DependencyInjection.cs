@@ -9,6 +9,7 @@ using DataAccess.Repository;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using StackExchange.Redis;
 using System.Threading.Tasks;
 
 namespace DataAccess {
@@ -24,6 +25,12 @@ namespace DataAccess {
             services.AddScoped<IHealthRepository, HealthRepository>();
             services.AddScoped<IFileServerRepository, FileServerRepository>();
 
+            return services;
+        }
+
+        public static IServiceCollection SetupRedis(this IServiceCollection services, IConfiguration configuration) {
+            var connectionString = configuration["REDIS:ConnectionString"]!;
+            services.AddSingleton<IConnectionMultiplexer>(sp => ConnectionMultiplexer.Connect(connectionString));
             return services;
         }
 

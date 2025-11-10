@@ -24,6 +24,16 @@ namespace OneView_API.Controllers {
             }
         }
 
+        [HttpPost("presigned-url")]
+        public async Task<ActionResult<string>> GeneratePreSignedUrlAsync([FromQuery] string fileKey) {
+            try {
+                var url = await _fileServerSerice.GeneratePreSignedUrlAsync(fileKey);
+                return Ok(url);
+            }
+            catch (Exception) {
+                return StatusCode(500, "Error generating presigned url");
+            }
+        }
 
 
 

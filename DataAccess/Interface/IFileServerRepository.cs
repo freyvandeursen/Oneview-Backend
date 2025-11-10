@@ -1,9 +1,11 @@
-namespace DataAccess.Interface
-{
+using DataAccess.Model;
 
-    public interface IFileServerRepository
-    {
-        Task<List<string>> GetFilesByCustomerIdAsync(string customerId);
+namespace DataAccess.Interface {
+
+    public interface IFileServerRepository {
+        Task<List<Metadata>> GetFilesByCustomerIdAsync(string customerId);
+
+        Task<string> GeneratePreSignedUrlAsync(string fileKey);
+
     }
-
 }
