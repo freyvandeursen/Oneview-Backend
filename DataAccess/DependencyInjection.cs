@@ -17,16 +17,8 @@ namespace DataAccess
 
     public static class DependencyInjection
     {
-        public static IServiceCollection AddDataAccessServices(this IServiceCollection services, IConfiguration configuration)
+        public static IServiceCollection AddDataAccessServices(this IServiceCollection services)
         {
-
-            // AWS Configuration
-            var awsOptions = configuration.GetAWSOptions();
-            awsOptions.Region = RegionEndpoint.EUNorth1;
-
-            services.AddDefaultAWSOptions(awsOptions);
-            services.AddAWSService<IAmazonS3>();
-
             // Database context
             services.AddDbContext<Database>();
 
@@ -35,6 +27,26 @@ namespace DataAccess
             services.AddScoped<IUserRepository, UserRepository>();
             services.AddScoped<IHealthRepository, HealthRepository>();
             services.AddScoped<IFileServerRepository, FileServerRepository>();
+
+            return services;
+        }
+
+        public static IServiceCollection SetupAWS(this IServiceCollection services, IConfiguration configuration)
+        {
+            var accessKey = configuration["AWS:AccessKey"];
+            var secretKey = configuration["AWS:SecretKey"];
+            var serviceUrl = configuration["AWS:ServiceURL"];
+
+            var credentials = new BasicAWSCredentials(accessKey, secretKey);
+
+            var config = new AmazonS3Config
+            {
+                ServiceURL = serviceUrl,
+            };
+
+            var s3Client = new AmazonS3Client(credentials, config);
+
+            services.AddSingleton<IAmazonS3>(s3Client);
 
             return services;
         }

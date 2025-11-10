@@ -8,7 +8,8 @@ using System.Text;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddBusinessLogicServices();
-builder.Services.AddDataAccessServices(builder.Configuration);
+builder.Services.AddDataAccessServices();
+builder.Services.SetupAWS(builder.Configuration);
 
 // Add services to the container.
 builder.Services.AddControllers();
