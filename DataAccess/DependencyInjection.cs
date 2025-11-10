@@ -1,5 +1,9 @@
+using System.Threading.Tasks;
+using Amazon;
 using Amazon.Runtime;
+using Amazon.Runtime.CredentialManagement;
 using Amazon.S3;
+using Amazon.S3.Model;
 using DataAccess.Context;
 using DataAccess.Interface;
 using DataAccess.Repository;
@@ -11,30 +15,29 @@ using OneView_API.DLA;
 namespace DataAccess
 {
 
-    public static class DepenencyInjection
+    public static class DependencyInjection
     {
-        public static IServiceCollection AddDataAccessServices(this IServiceCollection services)
+        public static IServiceCollection AddDataAccessServices(this IServiceCollection services, IConfiguration configuration)
         {
 
+            // AWS Configuration
+            var awsOptions = configuration.GetAWSOptions();
+            awsOptions.Region = RegionEndpoint.EUNorth1;
+
+            services.AddDefaultAWSOptions(awsOptions);
+            services.AddAWSService<IAmazonS3>();
+
+            // Database context
             services.AddDbContext<Database>();
 
-            services.AddSingleton<IAmazonS3>(s =>
-            {
-                return new AmazonS3Client(
-            "",
-            "",
-            ""
-          );
-            });
-
-            services.AddScoped<IS3Repository, S3Repository>();
+            // Respositories
             services.AddScoped<ICustomerRepository, CustomerRepository>();
             services.AddScoped<IUserRepository, UserRepository>();
             services.AddScoped<IHealthRepository, HealthRepository>();
+            services.AddScoped<IFileServerRepository, FileServerRepository>();
 
             return services;
         }
-
 
         public static void ApplyDatabaseUpdates(IServiceProvider servies)
         {

@@ -8,7 +8,7 @@ using System.Text;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddBusinessLogicServices();
-builder.Services.AddDataAccessServices();
+builder.Services.AddDataAccessServices(builder.Configuration);
 
 // Add services to the container.
 builder.Services.AddControllers();
@@ -53,7 +53,7 @@ builder.Services.AddCors(options =>
 var app = builder.Build();
 
 // Run the Database updater
-DataAccess.DepenencyInjection.ApplyDatabaseUpdates(app.Services);
+DataAccess.DependencyInjection.ApplyDatabaseUpdates(app.Services);
 
 if (app.Environment.IsDevelopment() || app.Environment.IsProduction())
 {
