@@ -1,5 +1,5 @@
-using DataAccess.Interface;
 using DataAccess.Context;
+using DataAccess.Interface;
 
 namespace DataAccess.Repository
 {
@@ -27,4 +27,3 @@ namespace DataAccess.Repository
         }
     }
 }
-

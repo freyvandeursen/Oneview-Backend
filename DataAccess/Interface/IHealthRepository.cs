@@ -6,4 +6,3 @@ namespace DataAccess.Interface
         Task<bool> CanConnectToDatabaseAsync();
     }
 }
-

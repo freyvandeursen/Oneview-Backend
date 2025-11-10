@@ -26,8 +26,8 @@ namespace DataAccess.Repository
                 BucketName = _bucket
             });
 
-            return data.S3Objects.
-                Select(file => file.Key)
+            return data.S3Objects
+                .Select(file => file.Key)
                 .Where(key => key.Contains(customerId))
                 .ToList();
         }

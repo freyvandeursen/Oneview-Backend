@@ -1,9 +1,7 @@
-namespace BusinessLogic.Interface
-{
+namespace BusinessLogic.Interface {
 
-    public interface IHealthService
-    {
-        public Task<bool> CheckDatabaseConnectionAsync();
+    public interface IHealthService {
+        Task<bool> CheckDatabaseConnectionAsync();
 
     }
 

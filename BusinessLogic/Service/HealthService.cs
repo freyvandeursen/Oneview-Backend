@@ -1,5 +1,5 @@
-using DataAccess.Interface;
 using BusinessLogic.Interface;
+using DataAccess.Interface;
 
 namespace BusinessLogic.Service
 {
@@ -19,4 +19,3 @@ namespace BusinessLogic.Service
         }
     }
 }
-

@@ -1,10 +1,8 @@
-using OneView_API.DTO;
+using DTO.Authentication;
 
-namespace BusinessLogic.Interface
-{
+namespace BusinessLogic.Interface {
 
-    public interface ILoginService
-    {
+    public interface ILoginService {
         LoginResponse Authenticate(LoginRequest request);
     }
 

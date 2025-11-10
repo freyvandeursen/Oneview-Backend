@@ -1,35 +1,24 @@
-﻿using System;
+﻿using Microsoft.Data.SqlClient;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Microsoft.Data.SqlClient;
 
-namespace DataAccess.Context
-{
-    internal class DatabaseVersionHelper
-    {
-        internal static int GetHighestDatabaseVersion(Database context)
-        {
-            try
-            {
+namespace DataAccess.Context {
+    internal class DatabaseVersionHelper {
+        internal static int GetHighestDatabaseVersion(Database context) {
+            try {
                 var current = context.Versions
                     .OrderByDescending(v => v.ReleaseDate)
                     .FirstOrDefault();
 
-                if (current == null)
-                {
-                    return 0;
-                }
-
-                return current.VersionNo;
+                return current == null ? 0 : current.VersionNo;
             }
-            catch (SqlException ex) when (ex.Number == 208)
-            {
+            catch (SqlException ex) when (ex.Number == 208) {
                 return 0;
             }
-            catch (Exception)
-            {
+            catch (Exception) {
                 throw;
             }
         }

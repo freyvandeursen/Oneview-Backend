@@ -1,11 +1,10 @@
-using OneView_API.DLA;
 
-namespace DataAccess.Interface
-{
+using DataAccess.Repository;
 
-    public interface IUserRepository
-    {
-        public User? GetUser(string username, string password);
+namespace DataAccess.Interface {
+
+    public interface IUserRepository {
+        User? GetUser(string username, string password);
     }
 
 }

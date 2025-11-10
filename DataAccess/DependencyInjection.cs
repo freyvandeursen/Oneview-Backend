@@ -1,4 +1,3 @@
-using System.Threading.Tasks;
 using Amazon;
 using Amazon.Runtime;
 using Amazon.Runtime.CredentialManagement;
@@ -10,15 +9,12 @@ using DataAccess.Repository;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using OneView_API.DLA;
+using System.Threading.Tasks;
 
-namespace DataAccess
-{
+namespace DataAccess {
 
-    public static class DependencyInjection
-    {
-        public static IServiceCollection AddDataAccessServices(this IServiceCollection services)
-        {
+    public static class DependencyInjection {
+        public static IServiceCollection AddDataAccessServices(this IServiceCollection services) {
             // Database context
             services.AddDbContext<Database>();
 
@@ -31,16 +27,14 @@ namespace DataAccess
             return services;
         }
 
-        public static IServiceCollection SetupAWS(this IServiceCollection services, IConfiguration configuration)
-        {
+        public static IServiceCollection SetupAWS(this IServiceCollection services, IConfiguration configuration) {
             var accessKey = configuration["AWS:AccessKey"];
             var secretKey = configuration["AWS:SecretKey"];
             var serviceUrl = configuration["AWS:ServiceURL"];
 
             var credentials = new BasicAWSCredentials(accessKey, secretKey);
 
-            var config = new AmazonS3Config
-            {
+            var config = new AmazonS3Config {
                 ServiceURL = serviceUrl,
             };
 
@@ -51,25 +45,20 @@ namespace DataAccess
             return services;
         }
 
-        public static void ApplyDatabaseUpdates(IServiceProvider servies)
-        {
+        public static void ApplyDatabaseUpdates(IServiceProvider servies) {
 
-            using (var scope = servies.CreateScope())
-            {
-                var serviceProvider = scope.ServiceProvider;
+            using var scope = servies.CreateScope();
+            var serviceProvider = scope.ServiceProvider;
 
-                try
-                {
-                    var dbContext = serviceProvider.GetRequiredService<Database>();
-                    var path = Path.Combine(AppContext.BaseDirectory, "Context", "change.sql");
-                    ChangeSqlExecutor.ApplyPendingChanges(dbContext, path);
-                    Console.WriteLine("Database updates applied successfully.");
-                }
-                catch (Exception)
-                {
-                    Console.WriteLine("An error occurred while applying database updates.");
-                    throw;
-                }
+            try {
+                var dbContext = serviceProvider.GetRequiredService<Database>();
+                var path = Path.Combine(AppContext.BaseDirectory, "Context", "change.sql");
+                ChangeSqlExecutor.ApplyPendingChanges(dbContext, path);
+                Console.WriteLine("Database updates applied successfully.");
+            }
+            catch (Exception) {
+                Console.WriteLine("An error occurred while applying database updates.");
+                throw;
             }
 
         }

@@ -1,27 +1,21 @@
-using Microsoft.AspNetCore.Mvc;
-using OneView_API.DTO;
-using OneView_API.BLL;
 using BusinessLogic.Interface;
+using DTO.Authentication;
+using Microsoft.AspNetCore.Mvc;
 
-namespace OneView_API.Controllers
-{
+namespace OneView_API.Controllers {
     [ApiController]
     [Route("[controller]")]
-    public class LoginController : ControllerBase
-    {
+    public class LoginController : ControllerBase {
         private readonly ILoginService _loginService;
 
-        public LoginController(ILoginService loginService)
-        {
+        public LoginController(ILoginService loginService) {
             _loginService = loginService;
         }
 
         [HttpPost]
-        public IActionResult Login([FromBody] LoginRequest request)
-        {
+        public IActionResult Login([FromBody] LoginRequest request) {
             var response = _loginService.Authenticate(request);
-            if (response == null) return Unauthorized(new { message = "Invalid credentials" });
-            return Ok(response);
+            return response == null ? Unauthorized(new { message = "Invalid credentials" }) : Ok(response);
         }
     }
 }

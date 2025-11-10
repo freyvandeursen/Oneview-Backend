@@ -1,28 +1,23 @@
-using Microsoft.AspNetCore.Mvc;
-using DTO.Health;
 using BusinessLogic.Interface;
+using DTO.Utility;
+using Microsoft.AspNetCore.Mvc;
 
-namespace OneViewAPI.Controllers
-{
+namespace OneView_API.Controllers {
     [ApiController]
     [Route("[controller]")]
-    public class HealthController : ControllerBase
-    {
+    public class HealthController : ControllerBase {
 
         private readonly IHealthService _healthService;
 
-        public HealthController(IHealthService healthService)
-        {
+        public HealthController(IHealthService healthService) {
             _healthService = healthService;
         }
 
         [HttpGet("")]
-        public async Task<IActionResult> CheckDatabase()
-        {
-            bool canConnect = await _healthService.CheckDatabaseConnectionAsync();
+        public async Task<IActionResult> CheckDatabase() {
+            var canConnect = await _healthService.CheckDatabaseConnectionAsync();
 
-            var response = new HealthResponse
-            {
+            var response = new HealthResponse {
                 ApiStatus = "Healthy",
                 DbStatus = canConnect ? "Connected" : "Disconnected",
                 CheckedAtUtc = DateTime.UtcNow
@@ -30,11 +25,7 @@ namespace OneViewAPI.Controllers
 
             response.Details["Database"] = canConnect ? "Accessible" : "Not reachable";
 
-            if (canConnect)
-                return Ok(response);
-
-            return StatusCode(500, response);
+            return canConnect ? Ok(response) : (IActionResult)StatusCode(500, response);
         }
     }
 }
-
