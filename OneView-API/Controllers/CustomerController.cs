@@ -1,14 +1,17 @@
-﻿using BusinessLogic.Interface;
+using BusinessLogic.Interface;
 using BusinessLogic.Service;
 using DTO.Customer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using OneView_API.Models;
+using Swashbuckle.AspNetCore.Annotations;
+
 
 namespace OneView_API.Controllers {
     [Route("[controller]")]
     [ApiController]
-    public class CustomerController : ControllerBase {
+    public class CustomerController : BaseApiController {
         private readonly ICustomerService _customerService;
 
         public CustomerController(ICustomerService customerService) {
@@ -17,96 +20,157 @@ namespace OneView_API.Controllers {
 
         [HttpGet("{CustomerId}")]
         //[Authorize] // <-- Brugeren skal være authenticated (rolle er underordnet)
-        [ProducesResponseType(StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public IActionResult GetCustomerById(string CustomerId) {
+        [SwaggerOperation(
+            Summary = "Gets a customer by ID",
+            Description =
+                "Returns customer details if the specified customer exists in the database."
+        )]
+        [SwaggerResponse(StatusCodes.Status200OK, "Customer found", typeof(DTOCustomer))]
+        // VVV -- Denne virker først når [Authorize] er implementeret -- VVV
+        [SwaggerResponse(StatusCodes.Status401Unauthorized, "The user is not authorized")]
+        [SwaggerResponse(StatusCodes.Status404NotFound, "Customer not found",
+            typeof(CustomProblemDetails))]
+        [SwaggerResponse(StatusCodes.Status500InternalServerError, "Internal server error",
+            typeof(CustomProblemDetails))]
+        public ActionResult<DTOCustomer> GetCustomerById(string CustomerId) {
             try {
                 var customer = _customerService.GetCustomerById(CustomerId);
-                return customer == null
-                    ? NotFound(new ProblemDetails {
-                        Title = "Customer Not Found",
-                        Detail = $"No customer found with ID {CustomerId}.",
-                        Status = StatusCodes.Status404NotFound
-                    })
-                    : Ok(customer);
+                return customer == null ? Problem("Customer Not Found", $"No customer found with ID {CustomerId}.",
+                    StatusCodes.Status404NotFound) : Ok(customer);
             }
             catch (Exception ex) {
-                return StatusCode(500, $"Internal server error: {ex.Message}");
+                return Problem("Internal Server Error", ex.Message,
+                    StatusCodes.Status500InternalServerError);
             }
         }
 
         [HttpGet]
-        [ProducesResponseType(StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public IActionResult GetCustomers() {
+        [SwaggerOperation(
+            Summary = "Gets all customers",
+            Description =
+                "Returns a list of all customers in the database. If no customer exist, a 404 response is returned."
+        )]
+        [SwaggerResponse(StatusCodes.Status200OK, "Customers retrieved successfully",
+            typeof(List<DTOCustomer>))]
+        [SwaggerResponse(StatusCodes.Status404NotFound, "No customers found",
+            typeof(CustomProblemDetails))]
+        [SwaggerResponse(StatusCodes.Status500InternalServerError, "Internal server error",
+            typeof(CustomProblemDetails))]
+        public ActionResult<List<DTOCustomer>> GetCustomers() {
             try {
                 var customers = _customerService.GetCustomers();
                 return customers == null
-                    ? NotFound(new ProblemDetails {
-                        Title = "No Customers Found",
-                        Detail = "There are no customers in the database.",
-                        Status = StatusCodes.Status404NotFound
-                    })
+                    ? Problem("No Customers Found", "There are no customers in the database.",
+                        StatusCodes.Status404NotFound)
                     : Ok(customers);
             }
             catch (Exception ex) {
-                return StatusCode(500, $"Internal server error: {ex.Message}");
+                return Problem("Internal Server Error", ex.Message,
+                    StatusCodes.Status500InternalServerError);
             }
         }
 
         [HttpPost]
         //[Authorize(Roles = "Admin")] // <-- Brugeren skal være authenticated som ADMIN
-        [ProducesResponseType(StatusCodes.Status201Created)]
-        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [SwaggerOperation(
+            Summary = "Adds a new customer",
+            Description =
+                "Creates a new customer in the database. Returns 201 Created with the customer data if successful."
+        )]
+        [SwaggerResponse(StatusCodes.Status201Created, "Customer created successfully",
+            typeof(DTOCustomer))]
+        [SwaggerResponse(StatusCodes.Status400BadRequest,
+            "Invalid customer data or customer already exists", typeof(CustomProblemDetails))]
+        // VVV -- Denne virker først når [Authorize] er implementeret -- VVV
+        [SwaggerResponse(StatusCodes.Status401Unauthorized, "The user is not authorized")]
+        [SwaggerResponse(StatusCodes.Status500InternalServerError, "Internal server error",
+            typeof(CustomProblemDetails))]
         public IActionResult AddCustomer([FromBody] DTOCustomer dtoCustomer) {
             try {
-
                 if (dtoCustomer == null) {
-                    return BadRequest(new ProblemDetails {
-                        Title = "Invalid Customer Data",
-                        Detail = "The customer data provided is null.",
-                        Status = StatusCodes.Status400BadRequest
-                    });
+                    return Problem("Invalid Customer Data", "The customer data provided is null.",
+                        StatusCodes.Status400BadRequest);
                 }
+
                 _customerService.AddCustomer(dtoCustomer);
-                return CreatedAtAction(nameof(GetCustomerById), new { dtoCustomer.CustomerId }, dtoCustomer);
+                return CreatedAtAction(nameof(GetCustomerById),
+                    new { dtoCustomer.CustomerId }, dtoCustomer);
             }
             catch (ArgumentException argEx) {
-                return BadRequest(new ProblemDetails {
-                    Title = "Customer Already Exists",
-                    Detail = argEx.Message,
-                    Status = StatusCodes.Status400BadRequest
-                });
+                return Problem("Customer Already Exists", argEx.Message,
+                    StatusCodes.Status400BadRequest);
             }
             catch (Exception ex) {
-                return StatusCode(500, $"Internal server error: {ex.Message}");
+                return Problem("Internal Server Error", ex.Message,
+                    StatusCodes.Status500InternalServerError);
             }
         }
+
         [HttpDelete("{CustomerId}/{DeactivationDate:datetime}")]
-        [ProducesResponseType(StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [SwaggerOperation(
+            Summary = "Deactivate a customer",
+            Description = "Sets the deactivation date for the specified customer."
+        )]
+        [SwaggerResponse(StatusCodes.Status200OK, "Customer deactivated successfully")]
+        [SwaggerResponse(StatusCodes.Status400BadRequest, "Invalid customer ID or date",
+            typeof(CustomProblemDetails))]
+        [SwaggerResponse(StatusCodes.Status404NotFound, "Customer not found",
+            typeof(CustomProblemDetails))]
+        [SwaggerResponse(StatusCodes.Status500InternalServerError, "Internal server error",
+            typeof(CustomProblemDetails))]
         public IActionResult DeactivateCustomer(string CustomerId, DateTime DeactivationDate) {
             try {
+                if (string.IsNullOrWhiteSpace(CustomerId)) {
+                    return Problem("Invalid Customer ID",
+                        "The provided customer ID is null or empty.",
+                        StatusCodes.Status400BadRequest);
+                }
+
                 _customerService.DeactivateCustomer(CustomerId, DeactivationDate);
                 return Ok();
             }
+            catch (KeyNotFoundException) {
+                return Problem("Customer Not Found", $"No customer found with ID {CustomerId}.",
+                    StatusCodes.Status404NotFound);
+            }
             catch (Exception ex) {
-                return StatusCode(400, $"Internal server error: {ex.Message}");
+                return Problem("Internal Server Error", ex.Message,
+                    StatusCodes.Status500InternalServerError);
             }
         }
 
         [HttpPut("{CustomerId}")]
-        [ProducesResponseType(StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [SwaggerOperation(
+            Summary = "Avtivates a customer",
+            Description =
+                "Reactivates a previously deactivated customer by clearing the deactivation date."
+        )]
+        [SwaggerResponse(StatusCodes.Status200OK, "Customer avtivated successfully")]
+        [SwaggerResponse(StatusCodes.Status400BadRequest, "Invalid customer ID",
+            typeof(CustomProblemDetails))]
+        [SwaggerResponse(StatusCodes.Status404NotFound, "Customer not found",
+            typeof(CustomProblemDetails))]
+        [SwaggerResponse(StatusCodes.Status500InternalServerError, "Internal server error",
+            typeof(CustomProblemDetails))]
         public IActionResult ActivateCustomer(string CustomerId) {
             try {
+                if (string.IsNullOrWhiteSpace(CustomerId)) {
+                    return Problem("Invalid Customer ID",
+                        "The provided customer ID is null or empty.",
+                        StatusCodes.Status400BadRequest);
+                }
+
                 _customerService.DeactivateCustomer(CustomerId, null);
                 return Ok();
             }
+            catch (KeyNotFoundException) {
+                return Problem("Customer Not Found", $"No customer found with ID {CustomerId}.",
+                    StatusCodes.Status404NotFound);
+            }
             catch (Exception ex) {
-                return StatusCode(400, $"Internal server error: {ex.Message}");
+                return Problem("Internal Server Error", ex.Message,
+                    StatusCodes.Status500InternalServerError);
             }
         }
-
     }
 }

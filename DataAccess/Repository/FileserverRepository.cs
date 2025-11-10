@@ -9,7 +9,7 @@ namespace DataAccess.Repository
     {
 
         private readonly IAmazonS3 _client;
-        private readonly string _bucket = String.Empty;
+        private readonly string _bucket = string.Empty;
 
         public FileServerRepository(IAmazonS3 client, IConfiguration configuration)
         {
