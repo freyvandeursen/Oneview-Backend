@@ -1,11 +1,6 @@
 ﻿using DataAccess.Model;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 using System.Text.RegularExpressions;
-using System.Threading.Tasks;
 
 namespace DataAccess.Context {
     internal class ChangeSqlExecutor {

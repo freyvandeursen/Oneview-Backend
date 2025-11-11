@@ -3,14 +3,7 @@ using DataAccess.Interface;
 using DataAccess.Mapper;
 using DataAccess.Model;
 using DTO.Customer;
-using Microsoft.IdentityModel.Tokens;
-using System;
-using System.Collections.Generic;
 using System.Data.Common;
-using System.Globalization;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace DataAccess.Repository {
     internal class CustomerRepository : ICustomerRepository {

@@ -8,6 +8,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddBusinessLogicServices();
 builder.Services.AddDataAccessServices();
+builder.Services.SetupDatabase(builder.Configuration);
 builder.Services.SetupRedis(builder.Configuration);
 builder.Services.SetupAWS(builder.Configuration);
 

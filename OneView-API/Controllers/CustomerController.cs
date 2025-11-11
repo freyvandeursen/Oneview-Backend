@@ -1,8 +1,5 @@
 using BusinessLogic.Interface;
-using BusinessLogic.Service;
 using DTO.Customer;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using OneView_API.Models;
 using Swashbuckle.AspNetCore.Annotations;

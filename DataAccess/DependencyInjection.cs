@@ -1,8 +1,5 @@
-using Amazon;
 using Amazon.Runtime;
-using Amazon.Runtime.CredentialManagement;
 using Amazon.S3;
-using Amazon.S3.Model;
 using DataAccess.Context;
 using DataAccess.Interface;
 using DataAccess.Repository;
@@ -10,21 +7,26 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using StackExchange.Redis;
-using System.Threading.Tasks;
 
 namespace DataAccess {
 
     public static class DependencyInjection {
         public static IServiceCollection AddDataAccessServices(this IServiceCollection services) {
-            // Database context
-            services.AddDbContext<Database>();
-
             // Respositories
             services.AddScoped<ICustomerRepository, CustomerRepository>();
             services.AddScoped<IUserRepository, UserRepository>();
             services.AddScoped<IHealthRepository, HealthRepository>();
             services.AddScoped<IFileServerRepository, FileServerRepository>();
 
+            return services;
+        }
+
+        public static IServiceCollection SetupDatabase(this IServiceCollection services, IConfiguration configuration) {
+            services.AddDbContext<Database>(options => {
+                var connectionString = configuration.GetConnectionString("DefaultConnection");
+                options.UseSqlServer(connectionString);
+                options.LogTo(Console.WriteLine, Microsoft.Extensions.Logging.LogLevel.Information);
+            });
             return services;
         }
 

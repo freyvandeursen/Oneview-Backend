@@ -1,13 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace DTO.Customer
-{
-    public class DTOCustomer
-    {
+﻿namespace DTO.Customer {
+    public class DTOCustomer {
         public required string CustomerId { get; set; }
         public required string Name { get; set; }
         public required string Address { get; set; }
