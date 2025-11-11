@@ -7,18 +7,15 @@ using DataAccess.Context;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Test_BDD
-{
+namespace Test {
     [Binding]
-    public class DependencySetup
-    {
+    public class DependencySetup {
         [ScenarioDependencies]
-        public static IServiceCollection createServices()
-        {
+        public static IServiceCollection createServices() {
             var services = new ServiceCollection();
 
             //db
-            services.AddDbContext<Database>(options => 
+            services.AddDbContext<Database>(options =>
             options.UseInMemoryDatabase(Guid.NewGuid().ToString()));
 
             //services/repos
