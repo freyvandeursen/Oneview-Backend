@@ -11,7 +11,7 @@ namespace DataAccess.Context
 {
     internal class Database : DbContext
     {
-        private readonly IConfiguration _configuration;
+        private readonly IConfiguration? _configuration;
         public DbSet<DBVersion> Versions { get; set; }
         public DbSet<Customer> Customers { get; set; }
 
@@ -20,11 +20,21 @@ namespace DataAccess.Context
             _configuration = configuration;
         }
 
+        public Database(DbContextOptions<Database> options)
+            : base(options)
+        {
+            _configuration = null;
+        }
+
+
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
-            var connectionString = _configuration.GetConnectionString("DefaultConnection");
-            optionsBuilder.UseSqlServer(connectionString);
-            optionsBuilder.LogTo(Console.WriteLine, Microsoft.Extensions.Logging.LogLevel.Information);
+            if (!optionsBuilder.IsConfigured && _configuration != null)
+            {
+                var connectionString = _configuration.GetConnectionString("DefaultConnection");
+                optionsBuilder.UseSqlServer(connectionString);
+                optionsBuilder.LogTo(Console.WriteLine, Microsoft.Extensions.Logging.LogLevel.Information);
+            }
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)

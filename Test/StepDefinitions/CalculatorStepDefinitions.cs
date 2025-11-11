@@ -1,4 +1,4 @@
-namespace Test.StepDefinitions
+namespace Test_BDD.StepDefinitions
 {
     [Binding]
     public sealed class CalculatorStepDefinitions
