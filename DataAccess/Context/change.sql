@@ -46,7 +46,11 @@ VALUES
 ('CUST020', 'SDU', 'Campusvej 55, Odense M', '777-555-888', 'sdu@example.com', '930', NULL),
 ('CUST021', 'Region Sjaelland', 'Alleen 15, Sorae', '999-777-000', 'regionsj@example.com', '932', NULL);
 
-
+#4
+-- Issue: 71
+INSERT INTO Customers (CustomerID, [Name], [Address], PhoneNumber, Email ,VATNumber, DeactivationDate)
+VALUES
+('ABENA', 'ABENA', 'Egelund 35', '74311818', 'info@abena.dk ', '25682742', NULL);
 
 
 
