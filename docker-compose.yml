@@ -1,6 +1,7 @@
 services:
   oneview-db:
     image: ghcr.io/nilshilmarn/oneview-db:latest
+    platform: linux/amd
     container_name: oneview-db
     ports:
       - "1433:1433"
