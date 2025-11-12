@@ -26,7 +26,7 @@ namespace Test.Features
         
         private static string[] featureTags = ((string[])(null));
         
-        private static global::Reqnroll.FeatureInfo featureInfo = new global::Reqnroll.FeatureInfo(new global::System.Globalization.CultureInfo("en-US"), "Features", "CustomerService", "A short summary of the feature", global::Reqnroll.ProgrammingLanguage.CSharp, featureTags, InitializeCucumberMessages());
+        private static global::Reqnroll.FeatureInfo featureInfo = new global::Reqnroll.FeatureInfo(new global::System.Globalization.CultureInfo("en-US"), "Features", "CustomerService", "Feature concerned with crud operations on customer objects", global::Reqnroll.ProgrammingLanguage.CSharp, featureTags, InitializeCucumberMessages());
         
 #line 1 "CustomerService.feature"
 #line hidden
@@ -105,7 +105,7 @@ namespace Test.Features
         
         private static global::Reqnroll.Formatters.RuntimeSupport.FeatureLevelCucumberMessages InitializeCucumberMessages()
         {
-            return new global::Reqnroll.Formatters.RuntimeSupport.FeatureLevelCucumberMessages("Features/CustomerService.feature.ndjson", 3);
+            return new global::Reqnroll.Formatters.RuntimeSupport.FeatureLevelCucumberMessages("Features/CustomerService.feature.ndjson", 16);
         }
         
         async System.Threading.Tasks.ValueTask Xunit.IAsyncLifetime.InitializeAsync()
@@ -160,10 +160,167 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
  await testRunner.GivenAsync("I create a new customer with ID \"CUST777\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
 #line hidden
 #line 8
- await testRunner.WhenAsync("I add the customer", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
-#line hidden
-#line 9
  await testRunner.ThenAsync("the customer should be retrievable by ID \"CUST777\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
+#line hidden
+            }
+            await this.ScenarioCleanupAsync();
+        }
+        
+        [global::Xunit.FactAttribute(DisplayName="Deactivate a customer")]
+        [global::Xunit.TraitAttribute("FeatureTitle", "CustomerService")]
+        [global::Xunit.TraitAttribute("Description", "Deactivate a customer")]
+        [global::Xunit.TraitAttribute("Category", "tag2")]
+        public async global::System.Threading.Tasks.Task DeactivateACustomer()
+        {
+            string[] tagsOfScenario = new string[] {
+                    "tag2"};
+            global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
+            string pickleIndex = "1";
+            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Deactivate a customer", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
+            string[] tagsOfRule = ((string[])(null));
+            global::Reqnroll.RuleInfo ruleInfo = null;
+#line 11
+this.ScenarioInitialize(scenarioInfo, ruleInfo);
+#line hidden
+            if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
+            {
+                await testRunner.SkipScenarioAsync();
+            }
+            else
+            {
+                await this.ScenarioStartAsync();
+#line 12
+ await testRunner.GivenAsync("I create a new customer with ID \"CUST888\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
+#line hidden
+#line 13
+ await testRunner.WhenAsync("I deactivate the customer with ID \"CUST888\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
+#line hidden
+#line 14
+ await testRunner.ThenAsync("the customer with ID \"CUST888\" should be marked as inactive", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
+#line hidden
+            }
+            await this.ScenarioCleanupAsync();
+        }
+        
+        [global::Xunit.FactAttribute(DisplayName="Get all customers")]
+        [global::Xunit.TraitAttribute("FeatureTitle", "CustomerService")]
+        [global::Xunit.TraitAttribute("Description", "Get all customers")]
+        [global::Xunit.TraitAttribute("Category", "tag3")]
+        public async global::System.Threading.Tasks.Task GetAllCustomers()
+        {
+            string[] tagsOfScenario = new string[] {
+                    "tag3"};
+            global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
+            string pickleIndex = "2";
+            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Get all customers", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
+            string[] tagsOfRule = ((string[])(null));
+            global::Reqnroll.RuleInfo ruleInfo = null;
+#line 17
+this.ScenarioInitialize(scenarioInfo, ruleInfo);
+#line hidden
+            if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
+            {
+                await testRunner.SkipScenarioAsync();
+            }
+            else
+            {
+                await this.ScenarioStartAsync();
+#line 18
+ await testRunner.GivenAsync("I create a new customer with ID \"CUST999\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
+#line hidden
+#line 19
+ await testRunner.WhenAsync("I retrieve all customers", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
+#line hidden
+#line 20
+ await testRunner.ThenAsync("the list of customers should include the customer with ID \"CUST999\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
+#line hidden
+            }
+            await this.ScenarioCleanupAsync();
+        }
+        
+        [global::Xunit.TheoryAttribute(DisplayName="Create 10 new customers and verify they exists")]
+        [global::Xunit.TraitAttribute("FeatureTitle", "CustomerService")]
+        [global::Xunit.TraitAttribute("Description", "Create 10 new customers and verify they exists")]
+        [global::Xunit.TraitAttribute("Category", "tag4")]
+        [global::Xunit.InlineDataAttribute("CUST001", "3", new string[0])]
+        [global::Xunit.InlineDataAttribute("CUST002", "4", new string[0])]
+        [global::Xunit.InlineDataAttribute("CUST003", "5", new string[0])]
+        [global::Xunit.InlineDataAttribute("CUST004", "6", new string[0])]
+        [global::Xunit.InlineDataAttribute("CUST005", "7", new string[0])]
+        [global::Xunit.InlineDataAttribute("CUST006", "8", new string[0])]
+        [global::Xunit.InlineDataAttribute("CUST007", "9", new string[0])]
+        [global::Xunit.InlineDataAttribute("CUST008", "10", new string[0])]
+        [global::Xunit.InlineDataAttribute("CUST009", "11", new string[0])]
+        [global::Xunit.InlineDataAttribute("CUST010", "12", new string[0])]
+        public async global::System.Threading.Tasks.Task Create10NewCustomersAndVerifyTheyExists(string customerId, string @__pickleIndex, string[] exampleTags)
+        {
+            string[] @__tags = new string[] {
+                    "tag4"};
+            if ((exampleTags != null))
+            {
+                @__tags = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Concat(@__tags, exampleTags));
+            }
+            string[] tagsOfScenario = @__tags;
+            global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
+            argumentsOfScenario.Add("CustomerId", customerId);
+            string pickleIndex = @__pickleIndex;
+            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Create 10 new customers and verify they exists", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
+            string[] tagsOfRule = ((string[])(null));
+            global::Reqnroll.RuleInfo ruleInfo = null;
+#line 24
+this.ScenarioInitialize(scenarioInfo, ruleInfo);
+#line hidden
+            if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
+            {
+                await testRunner.SkipScenarioAsync();
+            }
+            else
+            {
+                await this.ScenarioStartAsync();
+#line 25
+ await testRunner.GivenAsync(string.Format("I create a new customer with ID \"{0}\"", customerId), ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
+#line hidden
+#line 26
+ await testRunner.WhenAsync("I retrieve all customers", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
+#line hidden
+#line 27
+ await testRunner.ThenAsync(string.Format("the list of customers should include the customer with ID \"{0}\"", customerId), ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
+#line hidden
+            }
+            await this.ScenarioCleanupAsync();
+        }
+        
+        [global::Xunit.FactAttribute(DisplayName="Attempt to create a customer with a duplicate ID")]
+        [global::Xunit.TraitAttribute("FeatureTitle", "CustomerService")]
+        [global::Xunit.TraitAttribute("Description", "Attempt to create a customer with a duplicate ID")]
+        [global::Xunit.TraitAttribute("Category", "tag5")]
+        public async global::System.Threading.Tasks.Task AttemptToCreateACustomerWithADuplicateID()
+        {
+            string[] tagsOfScenario = new string[] {
+                    "tag5"};
+            global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
+            string pickleIndex = "13";
+            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Attempt to create a customer with a duplicate ID", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
+            string[] tagsOfRule = ((string[])(null));
+            global::Reqnroll.RuleInfo ruleInfo = null;
+#line 42
+ this.ScenarioInitialize(scenarioInfo, ruleInfo);
+#line hidden
+            if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
+            {
+                await testRunner.SkipScenarioAsync();
+            }
+            else
+            {
+                await this.ScenarioStartAsync();
+#line 43
+ await testRunner.GivenAsync("I create a new customer with ID \"CUST0000\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
+#line hidden
+#line 44
+ await testRunner.WhenAsync("I create a new customer with ID \"CUST0000\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
+#line hidden
+#line 45
+ await testRunner.ThenAsync("an error should be raised indicating a duplicate customer ID", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
             }
             await this.ScenarioCleanupAsync();
