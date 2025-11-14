@@ -22,6 +22,13 @@ namespace Test {
             services.AddScoped<ICustomerRepository, CustomerRepository>();
             services.AddScoped<ICustomerService, CustomerService>();
 
+            services.AddScoped<ILoginService, LoginService>();
+            services.AddScoped<IUserRepository, UserRepository>();
+
+            services.AddScoped<IFileServerService, FileServerService>();
+            services.AddScoped<IFileServerRepository, FileServerRepository>();
+
+
             return services;
         }
     }

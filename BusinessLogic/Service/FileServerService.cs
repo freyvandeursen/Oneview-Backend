@@ -3,7 +3,7 @@ using DataAccess.Interface;
 using DataAccess.Model;
 
 namespace BusinessLogic.Service {
-    internal class FileServerService : IFileServerService {
+    public class FileServerService : IFileServerService {
         private readonly IFileServerRepository _fileServerRepository;
 
         public FileServerService(IFileServerRepository fileServerRepository) {
