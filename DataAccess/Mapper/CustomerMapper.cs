@@ -8,6 +8,7 @@ namespace DataAccess.Mapper {
                 Name = customer.Name,
                 Address = customer.Address,
                 Email = customer.Email,
+                VATNumber = customer.VATNumber,
                 PhoneNumber = customer.PhoneNumber,
                 VATNumber = customer.VATNumber,
                 DeactivationDate = customer.DeactivationDate
