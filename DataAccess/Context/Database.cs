@@ -5,6 +5,7 @@ namespace DataAccess.Context {
     internal class Database : DbContext {
         public DbSet<DBVersion> Versions { get; set; }
         public DbSet<Customer> Customers { get; set; }
+        public DbSet<Contact> Contacts { get; set; }
 
         public Database(DbContextOptions<Database> options) : base(options) {
         }
@@ -27,6 +28,13 @@ namespace DataAccess.Context {
                 entity.Property(e => e.CustomerId).IsRequired();
                 entity.Property(e => e.Name).IsRequired();
                 entity.Property(e => e.Address).IsRequired();
+            });
+
+            modelBuilder.Entity<Contact>(entity => {
+                entity.ToTable("Contacts");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.CustomerId).IsRequired();
+                entity.Property(e => e.Name).IsRequired();
             });
 
         }

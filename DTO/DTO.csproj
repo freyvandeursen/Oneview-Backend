@@ -8,7 +8,7 @@
 
   <ItemGroup>
     <Folder Include="Context\" />
-    <Folder Include="Customer\" />
+	<Folder Include="Customer\" />
     <Folder Include="Utility\" />
     <Folder Include="File\" />
     <Folder Include="Freshdesk\" />
