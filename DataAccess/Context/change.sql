@@ -29,25 +29,10 @@ VALUES
 ('OUH', 'OUH', 'J. B. Winsløws Vej 4, 5000 Odense', '66113333', 'info@ouh.dk', '29190909', NULL),
 ('OK', 'OK', 'Åhave Parkvej 11, 8260 Viby J', '70102033', 'info@ok.dk', '39170418', NULL );
 
+
 #4
--- Issue: 109
-begin tran
-create table [dbo].[Contact] (
-
-Id INT IDENTITY(1,1) PRIMARY KEY,
-fk_CustomerId varchar(50) not null,
-[Name] nvarchar(255) not null,
-[Title] nvarchar(255),
-[PhoneNumber] nvarchar(255),
-[Email] nvarchar(255),
-
-CONSTRAINT fk_CustomerId_Customers
-FOREIGN KEY ([fk_CustomerId]) REFERENCES [dbo].[Customers](CustomerId)
-)
-commit tran;
-
-#5
 -- Issue: 93
+BEGIN TRAN
 DECLARE @UqKey SYSNAME;
 DECLARE @Sql NVARCHAR(500);
 
@@ -95,6 +80,23 @@ ELSE
         RETURN;
     END
 COMMIT TRAN;
+
+#5
+-- Issue: 109
+begin tran
+create table [dbo].[Contact] (
+
+Id INT IDENTITY(1,1) PRIMARY KEY,
+fk_CustomerId nvarchar(255) not null,
+[Name] nvarchar(255) not null,
+[Title] nvarchar(255),
+[PhoneNumber] nvarchar(255),
+[Email] nvarchar(255),
+
+CONSTRAINT fk_CustomerId_Customers
+FOREIGN KEY ([fk_CustomerId]) REFERENCES [dbo].[Customers](CustomerId)
+)
+commit tran;
 
 #6
 -- Issue: 93

@@ -1,6 +1,5 @@
 using BusinessLogic.Interface;
 using DataAccess.Interface;
-using DataAccess.Model;
 
 namespace BusinessLogic.Service {
     public class FileServerService : IFileServerService {
@@ -14,8 +13,8 @@ namespace BusinessLogic.Service {
             return await _fileServerRepository.GeneratePreSignedUrlAsync(fileKey);
         }
 
-        public async Task<List<Metadata>> GetFilesByCustomerIdAsync(string customerId) {
-            return await _fileServerRepository.GetFilesByCustomerIdAsync(customerId);
+        public async Task SyncFileServerAndDatabaseByCustomerIdAsync(string customerId) {
+            await _fileServerRepository.SyncFileServerAndDatabaseByCustomerIdAsync(customerId);
         }
     }
 }

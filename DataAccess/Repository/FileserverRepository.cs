@@ -2,12 +2,10 @@ using Amazon.S3;
 using Amazon.S3.Model;
 using DataAccess.Context;
 using DataAccess.Interface;
-using DataAccess.Model;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using StackExchange.Redis;
-using System.Text.Json;
 
 namespace DataAccess.Repository {
 
@@ -65,65 +63,94 @@ namespace DataAccess.Repository {
             }
         }
 
-        public async Task<List<Metadata>> GetFilesByCustomerIdAsync(string customerId) {
+        public async Task SyncFileServerAndDatabaseByCustomerIdAsync(string customerId) {
+            _logger.LogInformation("Syncing fileserver with database for customerId: {customerId}", customerId);
 
-            _logger.LogInformation("Retrieving metadata files for customerId: {customerId}", customerId);
+            var customer = await _db.Customers
+                .Include(c => c.Contexts)
+                    .ThenInclude(cx => cx.ContextData)
+                        .ThenInclude(cd => cd.ContextDataType)
+                .FirstOrDefaultAsync(c => c.CustomerId.ToUpper() == customerId.ToUpper())
+                ?? throw new KeyNotFoundException($"Customer with ID {customerId} does not exist");
 
-            var redis = _connectionMultiplexer.GetDatabase();
-            var cacheKey = $"metadata:{customerId}";
-            var cacheData = await redis.StringGetAsync(cacheKey);
+            var fileContextType = await _db.ContextType.FirstOrDefaultAsync(ct => ct.TypeName == "File")
+                                  ?? throw new Exception("Could not find ContextType 'File'");
 
-            if (!cacheData.IsNullOrEmpty) {
-                try {
-                    var files = JsonSerializer.Deserialize<List<Metadata>>(cacheData.ToString())!;
-                    _logger.LogInformation("Cache hit for metadata with customerId: {customerId}", customerId);
-                    return files;
+            var contextDataTypes = await _db.ContextDataType
+                .Where(dt => dt.Name == "FileExtension" || dt.Name == "FileSize" || dt.Name == "LastModified")
+                .ToListAsync();
+
+            var fileExtensionType = contextDataTypes.First(dt => dt.Name == "FileExtension");
+            var fileSizeType = contextDataTypes.First(dt => dt.Name == "FileSize");
+            var lastModifiedType = contextDataTypes.First(dt => dt.Name == "LastModified");
+
+            var s3Objects = await _client.ListObjectsV2Async(new ListObjectsV2Request { BucketName = _bucket });
+            var customerFiles = s3Objects.S3Objects
+                .Where(f => f.Key.Split("/").Length > 2 && f.Key.Split("/")[2].Equals(customerId))
+                .ToList();
+
+            var now = DateTime.UtcNow;
+
+            foreach (var file in customerFiles) {
+                var context = customer.Contexts.FirstOrDefault(c => c.ReferenceLink == file.Key);
+
+                if (context == null) {
+                    context = await _db.Context
+                        .Include(c => c.ContextData)
+                            .ThenInclude(cd => cd.ContextDataType)
+                        .FirstOrDefaultAsync(c => c.ReferenceLink == file.Key && c.CustomerId == null);
+
+                    if (context != null) {
+                        context.CustomerId = customer.Id;
+                        context.LastUpdated = now;
+                        customer.Contexts.Add(context);
+                    }
                 }
-                catch (Exception) {
-                    _logger.LogWarning("Failed to deserilize cached metadata for customerId: {customerId}, cachekey: {cacheKey}",
-                                       customerId,
-                                       cacheKey);
+
+                if (context == null) {
+                    context = new Model.Context {
+                        Name = Path.GetFileName(file.Key),
+                        ReferenceLink = file.Key,
+                        CreatedAt = now,
+                        LastUpdated = now,
+                        CustomerId = customer.Id,
+                        ContextType = fileContextType,
+                        ContextTypeId = fileContextType.Id,
+                        ContextData = new List<Model.ContextData>()
+                    };
+                    customer.Contexts.Add(context);
                 }
+                else {
+                    context.LastUpdated = now;
+                }
+
+                UpsertContextData(context, "FileExtension", Path.GetExtension(file.Key), fileExtensionType);
+                UpsertContextData(context, "FileSize", file.Size.ToString() ?? "Unknown", fileSizeType);
+                UpsertContextData(context, "LastModified", file.LastModified?.ToString() ?? "Unknown", lastModifiedType);
             }
 
-            // Should we check if customer is deactivated
-            var exist = await _db.Customers.AnyAsync(c => c.CustomerId.Equals(customerId));
+            await _db.SaveChangesAsync();
+        }
 
-            if (!exist) {
-                throw new KeyNotFoundException($"Customer with ID {customerId} does not exist");
+        private void UpsertContextData(Model.Context context, string key, string value, Model.ContextDataType type) {
+            var existing = context.ContextData.FirstOrDefault(cd => cd.KeyName == key);
+            if (existing != null) {
+                existing.Value = value;
+                existing.ContextDataType = type;
+                existing.ContextDataTypeId = type.Id;
             }
-
-            try {
-
-                var data = await _client.ListObjectsV2Async(new ListObjectsV2Request {
-                    BucketName = _bucket
+            else {
+                context.ContextData.Add(new Model.ContextData {
+                    KeyName = key,
+                    Value = value,
+                    Context = context,
+                    ContextId = context.Id,
+                    ContextDataType = type,
+                    ContextDataTypeId = type.Id
                 });
-
-
-                var files = data.S3Objects
-                    .Where(file => {
-                        var parts = file.Key.Split("/");
-                        return parts.Length > 2 && parts[2].Equals(customerId);
-                    })
-                    .Select(file => new Metadata {
-                        FileKey = file.Key,
-                        LastModified = file.LastModified,
-                        Size = file.Size,
-                        CustomerId = customerId
-                    })
-                    .OrderByDescending(file => file.LastModified)
-                    .ToList();
-
-
-                await redis.StringSetAsync(cacheKey, JsonSerializer.Serialize(files), TimeSpan.FromMinutes(10));
-                _logger.LogInformation("Cached metadata files for customerId: {customerId}", customerId);
-
-                return files;
-            }
-            catch (Exception ex) {
-                _logger.LogError(ex, "Failed to retrieve metadata for customerId: {customerId}", customerId);
-                throw;
             }
         }
+
+
     }
 }

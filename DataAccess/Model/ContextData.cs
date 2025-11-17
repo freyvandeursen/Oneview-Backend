@@ -1,6 +1,6 @@
 namespace DataAccess.Model {
     internal class ContextData {
-        public required int Id { get; set; }
+        public int Id { get; set; }
         public required string KeyName { get; set; }
         public string? Value { get; set; }
         public required int ContextId { get; set; }

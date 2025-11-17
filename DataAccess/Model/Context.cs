@@ -1,6 +1,6 @@
 namespace DataAccess.Model {
     internal class Context {
-        public required int Id { get; set; }
+        public int Id { get; set; }
         public int? CustomerId { get; set; }
         public Customer? Customer { get; set; }
         public required string Name { get; set; }
