@@ -10,8 +10,8 @@ namespace BusinessLogic.Service {
             _contextRepository = contextRepository;
         }
 
-        public List<DTOContext>? GetAllContextByCustomerId(string customerId) {
-            return _contextRepository.GetAllContextByCustomerId(customerId);
+        public Task<List<ContextDto>> GetAllContextByCustomerIdAsync(string customerId) {
+            return _contextRepository.GetAllContextByCustomerIdAsync(customerId);
         }
     }
 }

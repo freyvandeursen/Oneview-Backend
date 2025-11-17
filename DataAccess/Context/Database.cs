@@ -5,6 +5,10 @@ namespace DataAccess.Context {
     internal class Database : DbContext {
         public DbSet<DBVersion> Versions { get; set; }
         public DbSet<Customer> Customers { get; set; }
+        public DbSet<Model.Context> Context { get; set; }
+        public DbSet<ContextData> ContextData { get; set; }
+        public DbSet<ContextDataType> ContextDataType { get; set; }
+        public DbSet<ContextType> ContextType { get; set; }
         public DbSet<Contact> Contacts { get; set; }
 
         public Database(DbContextOptions<Database> options) : base(options) {
@@ -12,23 +16,21 @@ namespace DataAccess.Context {
 
         protected override void OnModelCreating(ModelBuilder modelBuilder) {
 
-            modelBuilder.Entity<DBVersion>(entity => {
-                entity.ToTable("Versions");
-                entity.HasKey(e => e.Id);
-                entity.Property(e => e.VersionNo).IsRequired();
-                entity.Property(e => e.IssueID).IsRequired().HasMaxLength(50);
-                entity.Property(e => e.ReleaseDate).IsRequired();
+            modelBuilder.Entity<Model.Context>()
+                .Property(c => c.CustomerId)
+                .HasColumnName("fk_CustomerId");
 
-                entity.HasIndex(e => e.VersionNo).IsUnique(); // To avoid duplicate versions
-            });
+            modelBuilder.Entity<Model.Context>()
+                .Property(c => c.ContextTypeId)
+                .HasColumnName("fk_ContextTypeId");
 
-            modelBuilder.Entity<Customer>(entity => {
-                entity.ToTable("Customers");
-                entity.HasKey(e => e.Id);
-                entity.Property(e => e.CustomerId).IsRequired();
-                entity.Property(e => e.Name).IsRequired();
-                entity.Property(e => e.Address).IsRequired();
-            });
+            modelBuilder.Entity<ContextData>()
+                .Property(cd => cd.ContextId)
+                .HasColumnName("fk_ContextId");
+
+            modelBuilder.Entity<ContextData>()
+                .Property(cd => cd.ContextDataTypeId)
+                .HasColumnName("fk_ContextDataTypeId");
 
             modelBuilder.Entity<Contact>(entity => {
                 entity.ToTable("Contacts");
@@ -36,7 +38,10 @@ namespace DataAccess.Context {
                 entity.Property(e => e.CustomerId).IsRequired();
                 entity.Property(e => e.Name).IsRequired();
             });
+          
+           base.OnModelCreating(modelBuilder);
 
         }
+
     }
 }

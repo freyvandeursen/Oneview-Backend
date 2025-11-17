@@ -1,5 +1,4 @@
 ﻿using DTO.Customer;
-
 namespace DataAccess.Mapper {
     internal static class CustomerMapper {
         internal static DTOCustomer ToDTO(this Model.Customer customer) {
@@ -10,7 +9,6 @@ namespace DataAccess.Mapper {
                 Email = customer.Email,
                 VATNumber = customer.VATNumber,
                 PhoneNumber = customer.PhoneNumber,
-                VATNumber = customer.VATNumber,
                 DeactivationDate = customer.DeactivationDate
             };
         }

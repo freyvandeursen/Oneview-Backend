@@ -46,7 +46,107 @@ FOREIGN KEY ([fk_CustomerId]) REFERENCES [dbo].[Customers](CustomerId)
 )
 commit tran;
 
+#5
+-- Issue: 93
+DECLARE @UqKey SYSNAME;
+DECLARE @Sql NVARCHAR(500);
 
+-- Find UNIQUE constraint
+SELECT @UqKey = name
+FROM sys.key_constraints
+WHERE parent_object_id = OBJECT_ID('dbo.Customers')
+  AND type = 'UQ';
 
+-- If constraint if found then do changes
+IF @UqKey IS NOT NULL
+    BEGIN
+        SET @Sql = N'ALTER TABLE [dbo].[Customers] DROP CONSTRAINT [' + @UqKey + N'];';
+        EXEC(@Sql);
+        ALTER TABLE [dbo].[Customers]
+        ALTER COLUMN [CustomerID] NVARCHAR(255) NULL;
 
+        ALTER TABLE [dbo].[Customers]
+        ALTER COLUMN [Name] NVARCHAR(255) NOT NULL;
+
+        ALTER TABLE [dbo].[Customers]
+        ALTER COLUMN [Address] NVARCHAR(255) NOT NULL;
+
+        ALTER TABLE [dbo].[Customers]
+        ALTER COLUMN [PhoneNumber] NVARCHAR(255) NULL;
+
+        ALTER TABLE [dbo].[Customers]
+        ALTER COLUMN [Email] NVARCHAR(255) NULL;
+
+        ALTER TABLE [dbo].[Customers]
+        ALTER COLUMN [VATNumber] NVARCHAR(255) NULL;
+
+        ALTER TABLE [dbo].[Customers]
+        ALTER COLUMN [DeactivationDate] DATETIME NULL;
+
+        ALTER TABLE [dbo].[Customers]
+        ADD CONSTRAINT [UQ_Customers_CustomerID] UNIQUE NONCLUSTERED ([CustomerID]);
+        PRINT 'Changes has been done'
+    END
+ELSE
+    BEGIN
+        PRINT 'Changes could not be done — UNIQUE constraint not found.';
+        ROLLBACK TRAN;
+        RAISERROR('UNIQUE constraint not found — migration aborted.', 16, 1);
+        RETURN;
+    END
+COMMIT TRAN;
+
+#6
+-- Issue: 93
+BEGIN TRAN
+    CREATE TABLE [dbo].[ContextType] (
+    [Id] INT IDENTITY(1,1) PRIMARY KEY,
+    [TypeName] NVARCHAR(255) NOT NULL,
+    [Description] NVARCHAR(255) NULL
+    );
+COMMIT TRAN;
+
+#7
+-- Issue: 93
+BEGIN TRAN
+    CREATE TABLE [dbo].[Context] (
+    [Id] INT IDENTITY(1,1) PRIMARY KEY,
+    [fk_CustomerId] INT NULL,
+    [fk_ContextTypeId] INT NOT NULL,
+    [Name] NVARCHAR(255) NOT NULL,
+    [ReferenceLink] NVARCHAR(MAX) NULL,
+    [CreatedAt] DATETIME2 NOT NULL CONSTRAINT DF_Context_CreatedAt DEFAULT(GETDATE()),
+    [LastUpdated] DATETIME2 NOT NULL CONSTRAINT DF_Context_LastUpdated DEFAULT(GETDATE()),
+
+    CONSTRAINT FK_Context_Customer
+        FOREIGN KEY ([fk_CustomerId]) REFERENCES [dbo].[Customers]([Id]),
+
+    CONSTRAINT FK_Context_ContextType
+        FOREIGN KEY ([fk_ContextTypeId]) REFERENCES [dbo].[ContextType]([Id])
+    );
+COMMIT TRAN;
+
+#8
+-- Issue: 93
+BEGIN TRAN
+    CREATE TABLE [dbo].[ContextDataType] (
+    [Id] INT IDENTITY(1,1) PRIMARY KEY,
+    [Name] NVARCHAR(255) NOT NULL,
+    [Description] NVARCHAR(255) NULL
+    );
+
+    CREATE TABLE [dbo].[ContextData] (
+    [Id] INT IDENTITY(1,1) PRIMARY KEY,
+    [fk_ContextId] INT NOT NULL,
+    [fk_ContextDataTypeId] INT NOT NULL,
+    [KeyName] NVARCHAR(255) NOT NULL,
+    [Value] NVARCHAR(MAX) NULL,
+
+    CONSTRAINT FK_ContextData_Context
+        FOREIGN KEY ([fk_ContextId]) REFERENCES [dbo].[Context]([Id]),
+
+    CONSTRAINT FK_ContextData_Type
+        FOREIGN KEY ([fk_ContextDataTypeId]) REFERENCES [dbo].[ContextDataType]([Id])
+    );
+COMMIT TRAN;
 

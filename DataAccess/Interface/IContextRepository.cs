@@ -1,9 +1,8 @@
+
 using DTO.Context;
 
-namespace DataAccess.Interface
-{
-    public interface IContextRepository
-    {
-        List<DTOContext>? GetAllContextByCustomerId(string customerId);
+namespace DataAccess.Interface {
+    public interface IContextRepository {
+        Task<List<ContextDto>> GetAllContextByCustomerIdAsync(string customerId);
     }
 }
