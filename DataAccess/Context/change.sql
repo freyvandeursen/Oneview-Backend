@@ -152,11 +152,15 @@ COMMIT TRAN;
 
 #9
 -- Issue: 93
+BEGIN TRAN
 ALTER TABLE [dbo].[ContextType]
 ADD CONSTRAINT UQ_ContextType_TypeName UNIQUE (TypeName);
+COMMIT TRAN;
 
+BEGIN TRAN
 ALTER TABLE [dbo].[ContextDataType]
 ADD CONSTRAINT UQ_ContextDataType_Name UNIQUE (Name);
+COMMIT TRAN;
 
 INSERT INTO ContextType (TypeName, Description) VALUES
 ('File', 'Represents a file reference and its metadata'),
