@@ -150,3 +150,20 @@ BEGIN TRAN
     );
 COMMIT TRAN;
 
+#9
+-- Issue: 93
+ALTER TABLE [dbo].[ContextType]
+ADD CONSTRAINT UQ_ContextType_TypeName UNIQUE (TypeName);
+
+ALTER TABLE [dbo].[ContextDataType]
+ADD CONSTRAINT UQ_ContextDataType_Name UNIQUE (Name);
+
+INSERT INTO ContextType (TypeName, Description) VALUES
+('File', 'Represents a file reference and its metadata'),
+('FreshdeskTicket', 'Represents a Freshdesk ticket reference or ticket metadata'),
+('KeeperCredential', 'Represents a reference to a Keeper credential or stored secret');
+
+INSERT INTO ContextDataType (Name, Description) VALUES
+('FileSize', 'Size of the file in bytes'),
+('LastModified', 'Timestamp of last modification'),
+('FileExtension', 'The file extension, e.g., pdf, xml, txt, png, etc.');
