@@ -173,3 +173,326 @@ INSERT INTO ContextDataType (Name, Description) VALUES
 ('FileSize', 'Size of the file in bytes'),
 ('LastModified', 'Timestamp of last modification'),
 ('FileExtension', 'The file extension, e.g., pdf, xml, txt, png, etc.');
+
+#10
+-- Issue: 112
+BEGIN TRAN
+    CREATE TABLE Labels (
+        Id INT PRIMARY KEY IDENTITY(1,1),
+        fk_CustomerId INT NOT NULL,
+        Name NVARCHAR(255) NOT NULL,
+        Description NVARCHAR(255),
+
+        CONSTRAINT FK_Labels_Customer
+            FOREIGN KEY (fk_CustomerId)
+            REFERENCES Customers(Id)
+    );
+COMMIT TRAN
+
+#11
+-- Issue: 112
+BEGIN TRAN
+    CREATE TABLE LabelData (
+        Id INT PRIMARY KEY IDENTITY(1,1),
+        fk_LabelId INT NOT NULL,
+        fk_ContextId INT NOT NULL,
+        Value NVARCHAR(255),
+
+        CONSTRAINT FK_LabelData_Label
+            FOREIGN KEY (fk_LabelId)
+            REFERENCES Labels(Id),
+
+        CONSTRAINT FK_LabelData_Context
+            FOREIGN KEY (fk_ContextId)
+            REFERENCES Context(Id)
+    );
+COMMIT TRAN
+
+#12
+-- Issue: 112
+
+CREATE VIEW vw_Label
+AS
+
+SELECT
+    l.Id,
+    cu.CustomerID       AS 'CustomerId',
+    ct.Id               AS 'ContextId',
+    l.Name,
+    l.[Description],
+    ld.[Value]
+FROM Labels l
+LEFT JOIN Customers cu on cu.Id = l.fk_CustomerId
+LEFT JOIN LabelData ld on l.Id = ld.fk_LabelId
+LEFT JOIN Context ct on ct.Id = ld.fk_ContextId;
+
+
+#13
+-- Issue: 112
+
+CREATE TRIGGER trg_vw_Label_Insert
+ON vw_Label
+INSTEAD OF INSERT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    -----------------------------------------
+    -- Only one row in inserted
+    -----------------------------------------
+
+    IF (SELECT COUNT(*) FROM inserted) > 1
+        BEGIN
+            RAISERROR('ERROR: Only single row insert is allowed', 16,1);
+            RETURN;
+        END
+
+    DECLARE 
+        @LabelId INT,
+        @CustomerId INT,
+        @ContextId INT,
+        @Name NVARCHAR(255),
+        @Description NVARCHAR(255),
+        @Value NVARCHAR(255);
+
+
+    -----------------------------------------
+    -- Read data from INSERTED
+    -----------------------------------------
+    SELECT 
+        @Name = i.Name,
+        @Description = Description,
+        @Value = Value,
+        @ContextId = ContextID,
+        @CustomerId = cu.Id
+    FROM inserted i
+    JOIN Customers cu ON cu.CustomerId = i.CustomerId;
+
+
+    -----------------------------------------
+    -- Validate if label already exists
+    -----------------------------------------
+    SELECT @LabelId = Id
+    FROM Labels
+    WHERE fk_CustomerId = @CustomerId
+        AND Name = @Name;
+
+    IF @LabelId IS NOT NULL
+    BEGIN
+        RAISERROR (
+            'Label "%s" already exists for CustomerID %d. Insert rejected.',
+            16, 1, @Name, @CustomerId
+        );
+        RETURN;
+    END
+
+
+    -----------------------------------------
+    -- Validate relation between customer and context
+    -----------------------------------------
+    IF @ContextId IS NOT NULL
+    BEGIN
+        IF NOT EXISTS (
+            SELECT 1
+            FROM Context
+            WHERE Id = @ContextId
+                AND fk_CustomerId = @CustomerId
+        )
+        BEGIN
+            RAISERROR (
+                'ContextID %d does not belong to CustomerID %d. Insert rejected.',
+                16, 1, @ContextId, @CustomerId
+            );
+            RETURN;
+        END
+    END
+
+
+    -----------------------------------------
+    -- Insert new unique label
+    -----------------------------------------
+    INSERT INTO Labels (fk_CustomerId, Name, Description)
+    VALUES (@CustomerId, @Name, @Description);
+
+    SET @LabelId = SCOPE_IDENTITY();
+
+
+    -----------------------------------------
+    -- Insert date with valid relation
+    -----------------------------------------
+    IF @ContextId IS NOT NULL
+    BEGIN
+        INSERT INTO LabelData (fk_LabelId, fk_ContextId, Value)
+        VALUES (@LabelId, @ContextId, @Value);
+    END
+
+END;
+
+#14
+-- Issue: 112
+
+CREATE TRIGGER trg_vw_Label_Update
+ON vw_Label
+INSTEAD OF UPDATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    -----------------------------------------
+    -- Only one row in update
+    -----------------------------------------
+    IF (SELECT COUNT(*) FROM inserted) > 1
+        BEGIN
+            RAISERROR('ERROR: Only single row update is allowed', 16,1);
+            RETURN;
+        END
+
+
+    DECLARE
+        @LabelId INT,
+        @CustomerId INT,
+        @ContextId INT,
+        @Name NVARCHAR(255),
+        @Description NVARCHAR(255),
+        @Value NVARCHAR(255);
+
+    -----------------------------------------
+    -- Read data from Inserted
+    -----------------------------------------
+    SELECT
+        @LabelId = i.Id,
+        @Name = i.Name,
+        @Description = i.Description,
+        @Value = i.Value,
+        @ContextId = i.ContextID,
+        @CustomerId = cu.Id
+    FROM inserted i
+    JOIN Customers cu ON cu.CustomerID = i.CustomerID;
+
+
+    -----------------------------------------
+    -- Validate that update doesn't break unique rule
+    -----------------------------------------
+    IF EXISTS (
+        SELECT 1
+        FROM Labels
+        WHERE fk_CustomerId = @CustomerId
+            AND Name = @Name
+            AND Id <> @LabelId     
+    )
+    BEGIN
+        RAISERROR(
+            'Label "%s" already exists for CustomerID %d. Update rejected.',
+            16, 1, @Name, @CustomerId
+        );
+        RETURN;
+    END
+
+
+    -----------------------------------------
+    -- Validate relation between customerID and ContextID
+    -----------------------------------------
+    IF @ContextId IS NOT NULL
+    BEGIN
+        IF NOT EXISTS (
+            SELECT 1
+            FROM Context
+            WHERE Id = @ContextId
+                AND fk_CustomerId = @CustomerId
+        )
+        BEGIN
+            RAISERROR(
+                'ContextID %d does not belong to CustomerID %d. Update rejected.',
+                16, 1, @ContextId, @CustomerId
+            );
+            RETURN;
+        END
+    END
+
+
+    -----------------------------------------
+    -- Update Labels
+    -----------------------------------------
+    UPDATE Labels
+    SET
+        Name = @Name,
+        Description = @Description,
+        fk_CustomerId = @CustomerId
+    WHERE Id = @LabelId;
+
+
+    -----------------------------------------
+    -- 4. Update or create
+    -----------------------------------------
+
+    -- If exists do update
+    UPDATE LabelData
+    SET
+        fk_ContextId = @ContextId,
+        Value = @Value
+    WHERE fk_LabelId = @LabelId;
+
+    -- If not exists insert new
+    IF NOT EXISTS (
+        SELECT 1 FROM LabelData WHERE fk_LabelId = @LabelId
+    )
+    AND @ContextId IS NOT NULL
+    BEGIN
+        INSERT INTO LabelData (fk_LabelId, fk_ContextId, Value)
+        VALUES (@LabelId, @ContextId, @Value);
+    END
+
+END;
+
+#15
+-- Issue: 112
+
+CREATE TRIGGER trg_vw_Label_Delete
+ON vw_Label
+INSTEAD OF DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    -----------------------------------------
+    -- Delete label data first
+    -----------------------------------------
+    DELETE FROM LabelData
+    WHERE fk_LabelId IN (SELECT Id FROM deleted);
+
+    -----------------------------------------
+    -- Delete label
+    -----------------------------------------
+    DELETE FROM Labels
+    WHERE Id IN (SELECT Id FROM deleted);
+END;
+
+#16
+-- Issue: 112
+BEGIN TRAN
+    INSERT INTO vw_Label (CustomerId, Name, Description, Value)
+    VALUES
+    ('CUST001', 'Label 1', 'Label 1 description', 'Label value');
+
+    -- Trigger does only support single row insert
+    INSERT INTO vw_Label (CustomerId,Name)
+      VALUES
+      ('CUST001', 'Label 2');
+
+    INSERT INTO vw_Label (CustomerId,Name)
+      VALUES
+      ('CUST001', 'Label 3');
+
+    INSERT INTO vw_Label (CustomerId,Name)
+      VALUES
+      ('CUST001', 'Label 4');
+COMMIT TRAN
+
+#17
+-- Issue: 112
+BEGIN TRAN
+UPDATE vw_Label 
+  SET   [Description] = 'Label 01 Description',
+        [value] = 'Lavel Value 01'
+    WHERE customerID = 'CUST001' AND [name] = 'Label 1'
+COMMIT TRAN
