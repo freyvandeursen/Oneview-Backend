@@ -35,7 +35,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
 // Add CORS
 builder.Services.AddCors(options => options.AddPolicy("AllowFrontend", policy => policy
-        .WithOrigins("https://vitanioneview.duckdns.org") // frontend URL
+        .WithOrigins("https://vitanioneview.duckdns.org", "https://www.vitanioneview.duckdns.org") // frontend URL
         .AllowAnyHeader()
         .AllowAnyMethod()
         .AllowCredentials()
