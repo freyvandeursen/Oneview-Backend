@@ -470,22 +470,22 @@ END;
 #16
 -- Issue: 112
 BEGIN TRAN
-    INSERT INTO vw_Label (CustomerId, Name, Description, Value)
+    INSERT INTO vw_Label (CustomerId, [Name], [Description], [Value])
     VALUES
-    ('CUST001', 'Label 1', 'Label 1 description', 'Label value');
+    ('ABENA', 'Label 1', 'Label 1 description', 'Label value');
 
     -- Trigger does only support single row insert
     INSERT INTO vw_Label (CustomerId,Name)
       VALUES
-      ('CUST001', 'Label 2');
+      ('ABENA', 'Label 2');
 
     INSERT INTO vw_Label (CustomerId,Name)
       VALUES
-      ('CUST001', 'Label 3');
+      ('ABENA', 'Label 3');
 
     INSERT INTO vw_Label (CustomerId,Name)
       VALUES
-      ('CUST001', 'Label 4');
+      ('ABENA', 'Label 4');
 COMMIT TRAN
 
 #17
@@ -494,5 +494,5 @@ BEGIN TRAN
 UPDATE vw_Label 
   SET   [Description] = 'Label 01 Description',
         [value] = 'Lavel Value 01'
-    WHERE customerID = 'CUST001' AND [name] = 'Label 1'
+    WHERE customerID = 'ABENA' AND [name] = 'Label 1'
 COMMIT TRAN
