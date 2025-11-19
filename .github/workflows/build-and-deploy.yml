@@ -51,7 +51,7 @@ jobs:
                   username: root
                   key: ${{ secrets.HETZNER_PRIVATE_KEY }}
                   script: |
-                      cd /var/www/oneview/hetzner
+                      cd /var/www/oneview/Hetzner
                       docker login ghcr.io -u ${{ github.repository_owner }} -p ${{ secrets.TOKEN }}
                       docker compose pull
                       docker compose up -d --no-deps oneview-backend
