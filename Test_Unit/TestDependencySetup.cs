@@ -1,8 +1,8 @@
-﻿using DataAccess.Interface;
+﻿using DataAccess.Context;
+using DataAccess.Interface;
 using DataAccess.Repository;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using DataAccess.Context;
 
 namespace Test_Unit
 {
@@ -16,10 +16,13 @@ namespace Test_Unit
             services.AddDbContext<Database>(options =>
             options.UseInMemoryDatabase(Guid.NewGuid().ToString()));
 
+            //logger
+            services.AddLogging();
+
             //repos
             services.AddScoped<ICustomerRepository, CustomerRepository>();
-            
             services.AddScoped<IUserRepository, UserRepository>();
+            services.AddScoped<ILabelRepository, LabelRepository>();
 
             return services.BuildServiceProvider();
         }

@@ -496,3 +496,229 @@ UPDATE vw_Label
         [value] = 'Lavel Value 01'
     WHERE customerID = 'ABENA' AND [name] = 'Label 1'
 COMMIT TRAN
+
+#18
+-- Issue: 120
+ALTER TRIGGER trg_vw_Label_Insert
+ON vw_Label
+INSTEAD OF INSERT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    -----------------------------------------
+    -- Only one row in inserted
+    -----------------------------------------
+
+    IF (SELECT COUNT(*) FROM inserted) > 1
+        BEGIN
+            RAISERROR('ERROR: Only single row insert is allowed', 16,1);
+            RETURN;
+        END
+
+    DECLARE 
+        @LabelId INT,
+        @CustomerId INT,
+        @ContextId INT,
+        @Name NVARCHAR(255),
+        @Description NVARCHAR(255),
+        @Value NVARCHAR(255);
+
+
+    -----------------------------------------
+    -- Read data from INSERTED
+    -----------------------------------------
+    SELECT 
+        @Name = i.Name,
+        @Description = Description,
+        @Value = Value,
+        @ContextId = ContextID,
+        @CustomerId = cu.Id
+    FROM inserted i
+    JOIN Customers cu ON cu.CustomerId = i.CustomerId;
+
+
+    -----------------------------------------
+    -- Validate if label already exists
+    -----------------------------------------
+    SELECT @LabelId = Id
+    FROM Labels
+    WHERE fk_CustomerId = @CustomerId
+        AND Name = @Name;
+
+    IF @LabelId IS NOT NULL
+    BEGIN
+        RAISERROR (
+            'Label "%s" already exists for CustomerID %d. Insert rejected.',
+            16, 1, @Name, @CustomerId
+        );
+        RETURN;
+    END
+
+
+    -----------------------------------------
+    -- Validate relation between customer and context
+    -----------------------------------------
+    IF @ContextId IS NOT NULL
+    BEGIN
+        IF NOT EXISTS (
+            SELECT 1
+            FROM Context
+            WHERE Id = @ContextId
+                AND fk_CustomerId = @CustomerId
+        )
+        BEGIN
+            RAISERROR (
+                'ContextID %d does not belong to CustomerID %d. Insert rejected.',
+                16, 1, @ContextId, @CustomerId
+            );
+            RETURN;
+        END
+    END
+
+
+    -----------------------------------------
+    -- Insert new unique label
+    -----------------------------------------
+    INSERT INTO Labels (fk_CustomerId, Name, Description)
+    VALUES (@CustomerId, @Name, @Description);
+
+    SET @LabelId = SCOPE_IDENTITY();
+
+
+    -----------------------------------------
+    -- Insert date with valid relation
+    -----------------------------------------
+    IF @ContextId IS NOT NULL
+    BEGIN
+        INSERT INTO LabelData (fk_LabelId, fk_ContextId, Value)
+        VALUES (@LabelId, @ContextId, @Value);
+    END
+    -----------------------------------------
+    -- EF Core requires the identity returned
+    -----------------------------------------
+    SELECT Id 
+    FROM Labels 
+    WHERE Id = @LabelId;
+END;
+
+#19
+-- Issue: 120
+ALTER TRIGGER [dbo].[trg_vw_Label_Update]
+ON [dbo].[vw_Label]
+INSTEAD OF UPDATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    -----------------------------------------
+    -- Only one row in update
+    -----------------------------------------
+    IF (SELECT COUNT(*) FROM inserted) > 1
+        BEGIN
+            RAISERROR('ERROR: Only single row update is allowed', 16,1);
+            RETURN;
+        END
+
+
+    DECLARE
+        @LabelId INT,
+        @CustomerId INT,
+        @ContextId INT,
+        @Name NVARCHAR(255),
+        @Description NVARCHAR(255),
+        @Value NVARCHAR(255);
+
+    -----------------------------------------
+    -- Read data from Inserted
+    -----------------------------------------
+    SELECT
+        @LabelId = i.Id,
+        @Name = i.Name,
+        @Description = i.Description,
+        @Value = i.Value,
+        @ContextId = i.ContextID,
+        @CustomerId = cu.Id
+    FROM inserted i
+    JOIN Customers cu ON cu.CustomerID = i.CustomerID;
+
+
+    -----------------------------------------
+    -- Validate that update doesn't break unique rule
+    -----------------------------------------
+    IF EXISTS (
+        SELECT 1
+        FROM Labels
+        WHERE fk_CustomerId = @CustomerId
+            AND Name = @Name
+            AND Id <> @LabelId     
+    )
+    BEGIN
+        RAISERROR(
+            'Label "%s" already exists for CustomerID %d. Update rejected.',
+            16, 1, @Name, @CustomerId
+        );
+        RETURN;
+    END
+
+
+    -----------------------------------------
+    -- Validate relation between customerID and ContextID
+    -----------------------------------------
+    IF @ContextId IS NOT NULL
+    BEGIN
+        IF NOT EXISTS (
+            SELECT 1
+            FROM Context
+            WHERE Id = @ContextId
+                AND fk_CustomerId = @CustomerId
+        )
+        BEGIN
+            RAISERROR(
+                'ContextID %d does not belong to CustomerID %d. Update rejected.',
+                16, 1, @ContextId, @CustomerId
+            );
+            RETURN;
+        END
+    END
+
+
+    -----------------------------------------
+    -- Update Labels
+    -----------------------------------------
+    UPDATE Labels
+    SET
+        Name = @Name,
+        Description = @Description,
+        fk_CustomerId = @CustomerId
+    WHERE Id = @LabelId;
+
+
+    -----------------------------------------
+    -- 4. Update or create
+    -----------------------------------------
+    -- if contextid is null
+    if @ContextId IS NULL
+        BEGIN
+            DELETE FROM LabelData 
+            WHERE fk_LabelId = @LabelId 
+            RETURN;
+        END
+
+    -- If exists do update
+    UPDATE LabelData
+    SET
+        fk_ContextId = @ContextId,
+        Value = @Value
+    WHERE fk_LabelId = @LabelId;
+
+    -- If not exists insert new
+    IF NOT EXISTS (
+        SELECT 1 FROM LabelData WHERE fk_LabelId = @LabelId
+    )
+    AND @ContextId IS NOT NULL
+        BEGIN
+            INSERT INTO LabelData (fk_LabelId, fk_ContextId, Value)
+            VALUES (@LabelId, @ContextId, @Value);
+        END
+END;

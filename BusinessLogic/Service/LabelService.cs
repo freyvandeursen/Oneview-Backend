@@ -13,49 +13,30 @@ namespace BusinessLogic.Service
             _labelRepository = labelRepository;
         }
 
-        public Task<List<LabelDTO>> GetAllLabelsByContextIdAsync(int contextId)
+        public Task<List<DTOLabel>> GetAllLabelsByContextIdAsync(int contextId)
         {
             return _labelRepository.GetAllLabelsByContextId(contextId);
         }
 
-        public Task<List<LabelDTO>> GetAllLabelsByCustomerIdAsync(string customerId)
+        public Task<List<DTOLabel>> GetAllLabelsByCustomerIdAsync(string customerId)
         {
             return _labelRepository.GetAllLabelsByCustomerId(customerId);
         }
 
-        public Task<bool> CreateNewLabelAsync(LabelDTO labelDTO)
+        public Task<bool> CreateNewLabelAsync(DTOLabel labelDTO)
         {
             return _labelRepository.CreateNewLabelAsync(labelDTO);
         }
 
-        public Task<bool> DeleteLabelAsync(LabelDTO labelDTO)
+        public Task<bool> DeleteLabelAsync(DTOLabel labelDTO)
         {
             return _labelRepository.DeleteLabelAsync(labelDTO);
         }
 
-        public Task<bool> UpdateLabelAsync(LabelDTO originalLabel, LabelDTO newLabel)
+        public async Task<bool> UpdateLabelAsync(DTOLabel labelDTO)
         {
-            return _labelRepository.UpdateLabelAsync(originalLabel, newLabel);
+            return await _labelRepository.UpdateLabelAsync(labelDTO);
         }
 
-        public Task<bool> RemoveLabelRelationAsync(LabelDTO labelDTO, int contextId)
-        {
-            return _labelRepository.RemoveLabelRelationAsync(labelDTO, contextId);
-        }
-
-        public Task<bool> AddLabelRelationAsync(LabelDTO labelDTO, int contextId)
-        {
-            return _labelRepository.AddLabelRelationAsync(labelDTO, contextId);
-        }
-
-        public Task<bool> AddLabelToCustomerAsync(LabelDTO labelDTO, string customerId)
-        {
-            return _labelRepository.AddLabelToCustomerAsync(labelDTO, customerId);
-        }
-
-        public Task<bool> RemoveLabelFromCustomerAsync(LabelDTO labelDTO, string customerId)
-        {
-            return _labelRepository.RemoveLabelFromCustomerAsync(labelDTO, customerId);
-        }
     }
 }

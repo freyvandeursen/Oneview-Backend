@@ -39,15 +39,15 @@ namespace DataAccess.Repository {
             return contexts.ToDtoList();
         }
 
-        public Task<bool> AddLabelToContextAsync(string contextId, LabelDTO labelDto) {
+        public Task<bool> AddLabelToContextAsync(string contextId, DTOLabel labelDto) {
             throw new NotImplementedException();
         }
 
-        public Task<List<LabelDTO>> GetAllLabelsByContextIdAsync(string contextId) {
+        public Task<List<DTOLabel>> GetAllLabelsByContextIdAsync(string contextId) {
             throw new NotImplementedException();
         }
 
-        public Task<bool> RemoveLabelFromContextAsync(string contextId, LabelDTO labelDto) {
+        public Task<bool> RemoveLabelFromContextAsync(string contextId, DTOLabel labelDto) {
             throw new NotImplementedException();
         }
     }

@@ -18,6 +18,7 @@ namespace DataAccess {
             services.AddScoped<IHealthRepository, HealthRepository>();
             services.AddScoped<IFileServerRepository, FileServerRepository>();
             services.AddScoped<IContextRepository, ContextRepository>();
+            services.AddScoped<ILabelRepository, LabelRepository>();
 
             return services;
         }

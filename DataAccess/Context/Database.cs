@@ -10,6 +10,7 @@ namespace DataAccess.Context {
         public DbSet<ContextDataType> ContextDataType { get; set; }
         public DbSet<ContextType> ContextType { get; set; }
         public DbSet<Contact> Contacts { get; set; }
+        public DbSet<Label> Labels { get; set; }
 
         public Database(DbContextOptions<Database> options) : base(options) {
         }
@@ -38,6 +39,19 @@ namespace DataAccess.Context {
                 entity.HasKey(e => e.Id);
                 entity.Property(e => e.CustomerId).IsRequired();
                 entity.Property(e => e.Name).IsRequired();
+            });
+
+            modelBuilder.Entity<Label>(entity =>
+            {
+                entity.ToTable("vw_Label");
+                entity.HasKey(e => e.Id);
+
+                entity.Property(e => e.Id).HasColumnName("Id");
+                entity.Property(e => e.CustomerId).HasColumnName("CustomerId");
+                entity.Property(e => e.ContextId).HasColumnName("ContextId");
+                entity.Property(e => e.Name).HasColumnName("Name");
+                entity.Property(e => e.Description).HasColumnName("Description");
+                entity.Property(e => e.Value).HasColumnName("Value");
             });
 
             base.OnModelCreating(modelBuilder);

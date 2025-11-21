@@ -12,6 +12,7 @@ namespace BusinessLogic {
             services.AddScoped<ILoginService, LoginService>();
             services.AddScoped<IHealthService, HealthService>();
             services.AddScoped<IContextService, ContextService>();
+            services.AddScoped<ILabelService, LabelService>();
             return services;
         }
 
