@@ -4,6 +4,6 @@ namespace BusinessLogic.Interface
 {
     public interface IContextService
     {
-        Task<List<ContextDto>> GetAllContextByCustomerIdAsync(string CustomerId);
+        Task<List<DTOContext>> GetAllContextByCustomerIdAsync(string CustomerId);
     }
 }

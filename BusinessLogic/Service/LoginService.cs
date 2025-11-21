@@ -18,7 +18,7 @@ namespace BusinessLogic.Service {
         public LoginService(IUserRepository userRepository) {
             _userRepository = userRepository;
         }
-        public LoginResponse Authenticate(LoginRequest request) {
+        public DTOLoginResponse Authenticate(DTOLoginRequest request) {
 
             if (request == null || string.IsNullOrEmpty(request.Username) || string.IsNullOrEmpty(request.Password)) {
                 return null!;
@@ -46,7 +46,7 @@ namespace BusinessLogic.Service {
             };
 
             var token = tokenHandler.CreateToken(tokenDescriptor);
-            return new LoginResponse { Token = tokenHandler.WriteToken(token) };
+            return new DTOLoginResponse { Token = tokenHandler.WriteToken(token) };
         }
     }
 }

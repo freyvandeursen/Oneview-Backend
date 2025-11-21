@@ -5,10 +5,10 @@ namespace DataAccess.Mapper {
 
     internal static class ContextMapper {
 
-        internal static ContextDto ToDto(this Model.Context context) {
+        internal static DTOContext ToDto(this Model.Context context) {
             return context == null
                 ? throw new ArgumentException(nameof(context))
-                : new ContextDto {
+                : new DTOContext {
                     Name = context.Name,
                     ReferenceLink = context.ReferenceLink,
                     CreatedAt = context.CreatedAt,
@@ -18,7 +18,7 @@ namespace DataAccess.Mapper {
                 };
         }
 
-        internal static List<ContextDto> ToDtoList(this IEnumerable<Model.Context> contexts) {
+        internal static List<DTOContext> ToDtoList(this IEnumerable<Model.Context> contexts) {
             return contexts.Select(c => c.ToDto()).ToList();
         }
     }

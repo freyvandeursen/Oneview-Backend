@@ -1,5 +1,5 @@
 namespace DTO.Authentication {
-    public class LoginResponse {
+    public class DTOLoginResponse {
         public required string Token { get; set; }
     }
 }

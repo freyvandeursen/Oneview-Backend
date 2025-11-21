@@ -16,7 +16,7 @@ namespace DataAccess.Repository {
             _logger = logger;
         }
 
-        public async Task<List<ContextDto>> GetAllContextByCustomerIdAsync(string customerId) {
+        public async Task<List<DTOContext>> GetAllContextByCustomerIdAsync(string customerId) {
             _logger.LogInformation("Finding context for customer {customerId}", customerId);
 
             var customer = await _db.Customers
@@ -24,7 +24,7 @@ namespace DataAccess.Repository {
 
             if (customer == null) {
                 _logger.LogInformation("Customer: {customerId} not found", customerId);
-                return new List<ContextDto>();
+                return new List<DTOContext>();
             }
 
             var contexts = await _db.Context

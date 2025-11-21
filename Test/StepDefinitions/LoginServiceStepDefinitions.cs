@@ -8,7 +8,7 @@ namespace Test.StepDefinitions
     public class LoginServiceStepDefinitions
     {
         private readonly ILoginService _loginService;
-        private LoginResponse loginResponse;
+        private DTOLoginResponse loginResponse;
 
         public LoginServiceStepDefinitions(ILoginService? loginService)
         {
@@ -19,7 +19,7 @@ namespace Test.StepDefinitions
         [Given("I log in with a valid username {string} and password {string}")]
         public void GivenILogInWithAValidUsernameAndPassword(string user, string pass)
         {
-            loginResponse = _loginService.Authenticate(new LoginRequest {
+            loginResponse = _loginService.Authenticate(new DTOLoginRequest {
                 Username = user,
                 Password = pass
             });
@@ -37,7 +37,7 @@ namespace Test.StepDefinitions
         [Given("I log in with an invalid username {string} and password {string}")]
         public void GivenILogInWithAnInvalidUsernameAndPassword(string nonuser, string nopass)
         {
-            loginResponse = _loginService.Authenticate(new LoginRequest {
+            loginResponse = _loginService.Authenticate(new DTOLoginRequest {
                 Username = nonuser,
                 Password = nopass
             });

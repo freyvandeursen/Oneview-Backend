@@ -2,11 +2,11 @@ using DataAccess.Model;
 using DTO.Context;
 
 internal static class ContextDataTypeMapper {
-    internal static ContextDataTypeDto ToDto(this ContextDataType dataType) {
+    internal static DTOContextDataType ToDto(this ContextDataType dataType) {
 
         return dataType == null
             ? throw new ArgumentNullException(nameof(dataType))
-            : new ContextDataTypeDto {
+            : new DTOContextDataType {
                 Name = dataType.Name,
                 Description = dataType.Description
             };
