@@ -17,6 +17,7 @@ namespace DataAccess.Context {
         protected override void OnModelCreating(ModelBuilder modelBuilder) {
 
             modelBuilder.Entity<Model.Context>()
+                .ToTable("Context")
                 .Property(c => c.CustomerId)
                 .HasColumnName("fk_CustomerId");
 
@@ -38,8 +39,8 @@ namespace DataAccess.Context {
                 entity.Property(e => e.CustomerId).IsRequired();
                 entity.Property(e => e.Name).IsRequired();
             });
-          
-           base.OnModelCreating(modelBuilder);
+
+            base.OnModelCreating(modelBuilder);
 
         }
 

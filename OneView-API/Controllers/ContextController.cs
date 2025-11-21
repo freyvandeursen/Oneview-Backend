@@ -4,18 +4,17 @@ using Microsoft.AspNetCore.Mvc;
 using OneView_API.Models;
 using Swashbuckle.AspNetCore.Annotations;
 
-namespace OneView_API.Controllers
-{
+namespace OneView_API.Controllers {
     [Route("[controller]")]
     [ApiController]
-    public class ContextController : BaseApiController
-    {
+    public class ContextController : BaseApiController {
         private readonly IContextService _contextService;
 
-        public ContextController(IContextService contextService) =>
+        public ContextController(IContextService contextService) {
             _contextService = contextService;
+        }
 
-        [HttpGet("{CustomerId}")]
+        [HttpGet("{customerId}")]
         [SwaggerOperation(
             Summary = "Gets all Context items related to the CustomerId",
             Description = "Returns all context item related to the customer with CustomerId."
@@ -34,13 +33,11 @@ namespace OneView_API.Controllers
         )]
         public async Task<ActionResult<List<ContextDto>>> GetAllContextByCustomerId(
             string customerId
-        )
-        {
-            try
-            {
+        ) {
+            try {
                 var contextList = await _contextService.GetAllContextByCustomerIdAsync(customerId);
 
-                return (contextList?.Any() ?? false)
+                return contextList.Any()
                     ? Ok(contextList)
                     : Problem(
                         "No Context Found",
@@ -48,8 +45,7 @@ namespace OneView_API.Controllers
                         StatusCodes.Status404NotFound
                     );
             }
-            catch (Exception ex)
-            {
+            catch (Exception ex) {
                 return Problem(
                     "Internal Server Error",
                     ex.Message,
