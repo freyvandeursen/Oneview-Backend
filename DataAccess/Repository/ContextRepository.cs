@@ -10,10 +10,12 @@ namespace DataAccess.Repository {
     internal class ContextRepository : IContextRepository {
         private readonly Database _db;
         private readonly ILogger<ContextRepository> _logger;
+        private readonly FileServerRepository _filserverRepository;
 
-        public ContextRepository(Database db, ILogger<ContextRepository> logger) {
+        public ContextRepository(Database db, ILogger<ContextRepository> logger, FileServerRepository fileServerRepository) {
             _db = db;
             _logger = logger;
+            _filserverRepository = fileServerRepository;
         }
 
         public async Task<List<DTOContext>> GetAllContextByCustomerIdAsync(string customerId) {
@@ -33,6 +35,15 @@ namespace DataAccess.Repository {
                 .Include(cx => cx.ContextData)
                     .ThenInclude(cd => cd.ContextDataType)
                 .ToListAsync();
+
+            // Syncing fileserver and database if any context is more than 5 minutes old
+            foreach(var c in contexts) {
+                var timeSinceUpdated = DateTime.Now - c.LastUpdated;
+                if (timeSinceUpdated.Minutes > 5) {
+                    await _filserverRepository.SyncFileServerAndDatabaseByCustomerIdAsync(customer.Id.ToString());
+                    break;
+                }
+            }
 
             _logger.LogInformation(contexts[0].Id.ToString());
 

@@ -40,25 +40,19 @@ namespace OneView_API.Controllers
         [SwaggerResponse(StatusCodes.Status500InternalServerError, "Server error")]
         public async Task<IActionResult> GetAllLabelsByCustomerId(string customerId)
         {
-            if (string.IsNullOrWhiteSpace(customerId)) 
-            { 
-                return BadRequest("customerId is required.");           
+            if (string.IsNullOrWhiteSpace(customerId)) {
+                return BadRequest("customerId is required.");
             }
 
             try
             {
                 var labels = await _labelService.GetAllLabelsByCustomerIdAsync(customerId);
 
-                if (labels?.Any() != true)
-                {
-                    return Problem(
-                        "No Labels Found",
-                        $"No labels exist for customer ID '{customerId}'.",
-                        StatusCodes.Status404NotFound
-                    );
-                }
-
-                return Ok(labels);
+                return labels?.Any() != true ? Problem(
+                    "No Labels Found",
+                    $"No labels exist for customer ID '{customerId}'.",
+                    StatusCodes.Status404NotFound
+                ) : Ok(labels);
             }
             catch (Exception ex)
             {
@@ -78,16 +72,11 @@ namespace OneView_API.Controllers
             {
                 var labels = await _labelService.GetAllLabelsByContextIdAsync(contextId);
 
-                if (labels?.Any() != true)
-                {
-                    return Problem(
-                        "No Labels Found",
-                        $"No labels are applied to context ID '{contextId}'.",
-                        StatusCodes.Status404NotFound
-                    );
-                }
-
-                return Ok(labels);
+                return labels?.Any() != true ? Problem(
+                    "No Labels Found",
+                    $"No labels are applied to context ID '{contextId}'.",
+                    StatusCodes.Status404NotFound
+                ) : Ok(labels);
             }
             catch (Exception ex)
             {
@@ -99,12 +88,13 @@ namespace OneView_API.Controllers
         [SwaggerOperation(Summary = "Creates a new label")]
         public async Task<IActionResult> CreateNewLabel([FromBody] DTOLabelNew labelDtoNew)
         {
-            if (labelDtoNew == null || string.IsNullOrWhiteSpace(labelDtoNew.Name))
+            if (labelDtoNew == null || string.IsNullOrWhiteSpace(labelDtoNew.Name)) {
                 return Problem(
                     "Invalid Input",
                     "Name is required.",
                     StatusCodes.Status400BadRequest
                 );
+            }
 
             try
             {   
@@ -117,7 +107,7 @@ namespace OneView_API.Controllers
                     Value = labelDtoNew.Value
                 };
 
-                bool created = await _labelService.CreateNewLabelAsync(labelDto);
+                var created = await _labelService.CreateNewLabelAsync(labelDto);
 
                 return created
                     ? Ok(new { Message = $"Label '{labelDto.Name}' created successfully." })
@@ -142,7 +132,7 @@ namespace OneView_API.Controllers
         {
             try
             {
-                bool updated = await _labelService.UpdateLabelAsync(labelDto);
+                var updated = await _labelService.UpdateLabelAsync(labelDto);
                 return updated ? Ok(true) : Problem(
                     "Label Not Found",
                     "The label to update could not be found or updated.",
@@ -159,16 +149,17 @@ namespace OneView_API.Controllers
         [SwaggerOperation(Summary = "Deletes a label and all its relations")]
         public async Task<IActionResult> DeleteLabel([FromBody] DTOLabel labelDto)
         {
-            if (labelDto == null)
+            if (labelDto == null) {
                 return Problem(
                     "Invalid Payload",
                     "Label DTO required.",
                     StatusCodes.Status400BadRequest
                 );
+            }
 
             try
             {
-                bool deleted = await _labelService.DeleteLabelAsync(labelDto);
+                var deleted = await _labelService.DeleteLabelAsync(labelDto);
                 return deleted ? Ok() : Problem(
                     "Label Not Found",
                     "The label could not be deleted because it does not exist or has already been removed.",
