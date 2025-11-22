@@ -6,41 +6,55 @@ using DTO.Label;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
-namespace DataAccess.Repository {
-    internal class ContextRepository : IContextRepository {
+namespace DataAccess.Repository
+{
+    internal class ContextRepository : IContextRepository
+    {
         private readonly Database _db;
         private readonly ILogger<ContextRepository> _logger;
-        private readonly FileServerRepository _filserverRepository;
+        private readonly IFileServerRepository _filserverRepository;
 
-        public ContextRepository(Database db, ILogger<ContextRepository> logger, FileServerRepository fileServerRepository) {
+        public ContextRepository(
+            Database db,
+            ILogger<ContextRepository> logger,
+            IFileServerRepository fileServerRepository
+        )
+        {
             _db = db;
             _logger = logger;
             _filserverRepository = fileServerRepository;
         }
 
-        public async Task<List<DTOContext>> GetAllContextByCustomerIdAsync(string customerId) {
+        public async Task<List<DTOContext>> GetAllContextByCustomerIdAsync(string customerId)
+        {
             _logger.LogInformation("Finding context for customer {customerId}", customerId);
 
-            var customer = await _db.Customers
-                .FirstOrDefaultAsync(c => c.CustomerId.ToUpper().Equals(customerId.ToUpper()));
+            var customer = await _db.Customers.FirstOrDefaultAsync(c =>
+                c.CustomerId.ToUpper().Equals(customerId.ToUpper())
+            );
 
-            if (customer == null) {
+            if (customer == null)
+            {
                 _logger.LogInformation("Customer: {customerId} not found", customerId);
                 return new List<DTOContext>();
             }
 
-            var contexts = await _db.Context
-                .Where(cx => cx.CustomerId == customer.Id)
+            var contexts = await _db
+                .Context.Where(cx => cx.CustomerId == customer.Id)
                 .Include(cx => cx.ContextType)
                 .Include(cx => cx.ContextData)
                     .ThenInclude(cd => cd.ContextDataType)
                 .ToListAsync();
 
             // Syncing fileserver and database if any context is more than 5 minutes old
-            foreach(var c in contexts) {
+            foreach (var c in contexts)
+            {
                 var timeSinceUpdated = DateTime.Now - c.LastUpdated;
-                if (timeSinceUpdated.Minutes > 5) {
-                    await _filserverRepository.SyncFileServerAndDatabaseByCustomerIdAsync(customer.Id.ToString());
+                if (timeSinceUpdated.Minutes > 5)
+                {
+                    await _filserverRepository.SyncFileServerAndDatabaseByCustomerIdAsync(
+                        customer.Id.ToString()
+                    );
                     break;
                 }
             }
@@ -50,15 +64,18 @@ namespace DataAccess.Repository {
             return contexts.ToDtoList();
         }
 
-        public Task<bool> AddLabelToContextAsync(string contextId, DTOLabel labelDto) {
+        public Task<bool> AddLabelToContextAsync(string contextId, DTOLabel labelDto)
+        {
             throw new NotImplementedException();
         }
 
-        public Task<List<DTOLabel>> GetAllLabelsByContextIdAsync(string contextId) {
+        public Task<List<DTOLabel>> GetAllLabelsByContextIdAsync(string contextId)
+        {
             throw new NotImplementedException();
         }
 
-        public Task<bool> RemoveLabelFromContextAsync(string contextId, DTOLabel labelDto) {
+        public Task<bool> RemoveLabelFromContextAsync(string contextId, DTOLabel labelDto)
+        {
             throw new NotImplementedException();
         }
     }
