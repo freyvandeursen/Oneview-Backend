@@ -34,11 +34,18 @@ namespace DataAccess.Context {
                 .Property(cd => cd.ContextDataTypeId)
                 .HasColumnName("fk_ContextDataTypeId");
 
-            modelBuilder.Entity<Contact>(entity => {
-                entity.ToTable("Contacts");
+            modelBuilder.Entity<Contact>(entity =>
+            {
+                entity.ToTable("Contact");
                 entity.HasKey(e => e.Id);
-                entity.Property(e => e.CustomerId).IsRequired();
-                entity.Property(e => e.Name).IsRequired();
+                entity.Property(e => e.CustomerId)
+                      .HasColumnName("fk_CustomerId")
+                      .IsRequired();
+                entity.Property(e => e.Name)
+                      .IsRequired();
+                entity.Property(e => e.Title);
+                entity.Property(e => e.PhoneNumber);
+                entity.Property(e => e.Email);
             });
 
             modelBuilder.Entity<Label>(entity =>

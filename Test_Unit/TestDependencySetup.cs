@@ -24,6 +24,8 @@ namespace Test_Unit
             services.AddScoped<IUserRepository, UserRepository>();
             services.AddScoped<ILabelRepository, LabelRepository>();
 
+            services.AddScoped<IContactRepository, ContactRepository>();
+
             return services.BuildServiceProvider();
         }
     }
