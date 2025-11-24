@@ -17,7 +17,7 @@ jobs:
           password: ${{ secrets.TOKEN }}
       - name: Start Docker Compose services
         run: |
-          docker-compose up -d
+          docker compose up -d
       - name: Wait for SQL Server to be ready
         run: sleep 10
       - name: Setup .NET SDK
