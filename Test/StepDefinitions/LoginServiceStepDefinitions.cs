@@ -1,5 +1,7 @@
 using BusinessLogic.Interface;
+using DataAccess.Interface;
 using DTO.Authentication;
+using DTO.User;
 using FluentAssertions;
 
 namespace Test.StepDefinitions
@@ -9,16 +11,26 @@ namespace Test.StepDefinitions
     {
         private readonly ILoginService _loginService;
         private DTOLoginResponse loginResponse;
+        private readonly IUserRepository _userRepository;
 
-        public LoginServiceStepDefinitions(ILoginService? loginService)
+        public LoginServiceStepDefinitions(ILoginService? loginService, IUserRepository userRepository)
         {
             loginResponse = null!;
             _loginService = loginService ?? throw new ArgumentNullException(nameof(loginService));
+            _userRepository = userRepository ?? throw new ArgumentNullException(nameof(userRepository));
         }
 
         [Given("I log in with a valid username {string} and password {string}")]
         public void GivenILogInWithAValidUsernameAndPassword(string user, string pass)
         {
+            var testUser = new DTOUser {
+                UserName = user,
+                Password = pass,
+                Role = "ADMIN"
+            };
+
+            _userRepository.AddUser(testUser);
+
             loginResponse = _loginService.Authenticate(new DTOLoginRequest {
                 Username = user,
                 Password = pass

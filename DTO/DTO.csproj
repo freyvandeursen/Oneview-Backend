@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net9.0</TargetFramework>
@@ -12,6 +12,7 @@
     <Folder Include="Freshdesk\" />
     <Folder Include="KeeperSecurity\" />
     <Folder Include="Shared\" />
+    <Folder Include="User\" />
   </ItemGroup>
 
 </Project>
