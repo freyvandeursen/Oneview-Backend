@@ -105,7 +105,7 @@ namespace OneView_API.Controllers
         }
 
         [HttpPost]
-        [Authorize(Roles = "Admin")] // <-- Brugeren skal være authenticated som ADMIN
+        [Authorize(Roles = "ADMIN")] // <-- Brugeren skal være authenticated som ADMIN
         [SwaggerOperation(
             Summary = "Adds a new customer (ADMIN)",
             Description = "Creates a new customer in the database. Returns 201 Created with the customer data if successful."
@@ -165,7 +165,7 @@ namespace OneView_API.Controllers
         }
 
         [HttpDelete("{CustomerId}/{DeactivationDate:datetime}")]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "ADMIN")]
         [SwaggerOperation(
             Summary = "Deactivate a customer (ADMIN)",
             Description = "Sets the deactivation date for the specified customer."
@@ -221,7 +221,7 @@ namespace OneView_API.Controllers
         }
 
         [HttpPut("{CustomerId}")]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "ADMIN")]
         [SwaggerOperation(
             Summary = "Activates a customer",
             Description = "Reactivates a previously deactivated customer by clearing the deactivation date."
