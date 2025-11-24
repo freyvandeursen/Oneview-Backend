@@ -3,7 +3,7 @@ namespace DataAccess.Interface {
 
     public interface IFileServerRepository {
 
-        Task SyncFileServerAndDatabaseByCustomerIdAsync(string customerId);
+        Task SyncAllContextsAsync();
 
         Task<string> GeneratePreSignedUrlAsync(string fileKey);
 

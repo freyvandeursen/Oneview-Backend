@@ -63,81 +63,102 @@ namespace DataAccess.Repository {
             }
         }
 
-        public async Task SyncFileServerAndDatabaseByCustomerIdAsync(string customerId) {
-            _logger.LogInformation("Syncing fileserver with database for customerId: {customerId}", customerId);
+        public async Task SyncAllContextsAsync() {
 
-            var customer = await _db.Customers
-                .Include(c => c.Contexts)
-                    .ThenInclude(cx => cx.ContextData)
-                        .ThenInclude(cd => cd.ContextDataType)
-                .FirstOrDefaultAsync(c => c.CustomerId.ToUpper() == customerId.ToUpper())
-                ?? throw new KeyNotFoundException($"Customer with ID {customerId} does not exist");
-
-            var fileContextType = await _db.ContextType.FirstOrDefaultAsync(ct => ct.TypeName == "File")
-                                  ?? throw new Exception("Could not find ContextType 'File'");
-
-            var contextDataTypes = await _db.ContextDataType
-                .Where(dt => dt.Name == "FileExtension" || dt.Name == "FileSize" || dt.Name == "LastModified")
+            var contexts = await _db.Context
+                .Include(c => c.ContextData)
                 .ToListAsync();
 
-            var fileExtensionType = contextDataTypes.First(dt => dt.Name == "FileExtension");
-            var fileSizeType = contextDataTypes.First(dt => dt.Name == "FileSize");
-            var lastModifiedType = contextDataTypes.First(dt => dt.Name == "LastModified");
+            var data = await _client.ListObjectsV2Async(new ListObjectsV2Request { BucketName = _bucket, Prefix = "Vitani Security/Kunder/" });
 
-            var s3Objects = await _client.ListObjectsV2Async(new ListObjectsV2Request { BucketName = _bucket });
-            var customerFiles = s3Objects.S3Objects
-                .Where(f => f.Key.Split("/").Length > 2 && f.Key.Split("/")[2].Equals(customerId))
-                .ToList();
+            var contextType = await _db.ContextType.FirstOrDefaultAsync(ct => ct.TypeName == "File");
 
-            var now = DateTime.UtcNow;
+            if (contextType == null) {
+                throw new Exception("Could not find ContextType 'File'");
+            }
 
-            foreach (var file in customerFiles) {
-                var context = customer.Contexts.FirstOrDefault(c => c.ReferenceLink == file.Key);
+            var contextDataTypes = await _db.ContextDataType.ToDictionaryAsync(cdt => cdt.Name);
 
-                if (context == null) {
-                    context = await _db.Context
-                        .Include(c => c.ContextData)
-                            .ThenInclude(cd => cd.ContextDataType)
-                        .FirstOrDefaultAsync(c => c.ReferenceLink == file.Key && c.CustomerId == null);
+            if (!contextDataTypes.ContainsKey("FileExtension") ||
+                !contextDataTypes.ContainsKey("FileSize") ||
+                !contextDataTypes.ContainsKey("LastModified")) {
+                throw new Exception("Missing expected ContextDataType(s)");
+            }
 
-                    if (context != null) {
-                        context.CustomerId = customer.Id;
-                        context.LastUpdated = now;
-                        customer.Contexts.Add(context);
-                    }
+            foreach (var file in data.S3Objects) {
+
+                var customerId = ParseCustomerIdFromKey(file.Key);
+                if (string.IsNullOrEmpty(customerId)) {
+                    _logger.LogInformation("Skipping file with invalid key: {key}", file.Key);
+                    continue;
                 }
 
+                var customer = await _db.Customers.FirstOrDefaultAsync(c => c.CustomerId.Equals(customerId));
+
+                if (customer == null) {
+                    _logger.LogInformation("Customer doesnt exists: {customerId}", customerId);
+                    continue;
+                }
+
+                var context = contexts.FirstOrDefault(c => c.ReferenceLink == file.Key);
+
                 if (context == null) {
+                    _logger.LogInformation("Creating new context");
                     context = new Model.Context {
                         Name = Path.GetFileName(file.Key),
-                        ReferenceLink = file.Key,
-                        CreatedAt = now,
-                        LastUpdated = now,
                         CustomerId = customer.Id,
-                        ContextType = fileContextType,
-                        ContextTypeId = fileContextType.Id,
-                        ContextData = new List<Model.ContextData>()
+                        ReferenceLink = file.Key,
+                        CreatedAt = DateTime.UtcNow,
+                        LastUpdated = DateTime.UtcNow,
+                        ContextType = contextType,
+                        ContextTypeId = contextType.Id,
+                        ContextData = new List<Model.ContextData>(),
                     };
-                    customer.Contexts.Add(context);
+                    _db.Context.Add(context);
                 }
-                else {
-                    context.LastUpdated = now;
+                else if (context.LastUpdated >= file.LastModified) {
+                    _logger.LogInformation("Context already up to date, skipping...");
+                    continue;
                 }
 
-                UpsertContextData(context, "FileExtension", Path.GetExtension(file.Key), fileExtensionType);
-                UpsertContextData(context, "FileSize", file.Size.ToString() ?? "Unknown", fileSizeType);
-                UpsertContextData(context, "LastModified", file.LastModified?.ToString() ?? "Unknown", lastModifiedType);
+                _logger.LogInformation("Updating context metadata...");
+                await UpdateContextMetadataAsync(context, file, contextDataTypes);
             }
 
             await _db.SaveChangesAsync();
         }
 
-        private void UpsertContextData(Model.Context context, string key, string value, Model.ContextDataType type) {
+        private string ParseCustomerIdFromKey(string key) {
+            if (string.IsNullOrWhiteSpace(key)) return string.Empty;
+
+            var parts = key.Split('/');
+            if (parts.Length < 3) {
+                _logger.LogWarning("Invalid S3 key format, cannot parse customerId: {key}", key);
+                return string.Empty;
+            }
+
+            return parts[2];
+        }
+
+        private async Task UpdateContextMetadataAsync(Model.Context context, S3Object file, Dictionary<string, Model.ContextDataType> contextDataTypes) {
+
+            context.LastUpdated = DateTime.UtcNow;
+            context.Name = Path.GetFileName(file.Key);
+
+            UpsertContextData(context, "FileExtension", Path.GetExtension(file.Key), contextDataTypes["FileExtension"]);
+            UpsertContextData(context, "FileSize", file.Size.ToString()!, contextDataTypes["FileSize"]);
+            UpsertContextData(context, "LastModified", file.LastModified.ToString()!, contextDataTypes["LastModified"]);
+
+            await Task.CompletedTask;
+        }
+
+
+        private void UpsertContextData(Model.Context context, string key, string value, Model.ContextDataType contextDataType) {
             var existing = context.ContextData.FirstOrDefault(cd => cd.KeyName == key);
             if (existing != null) {
                 existing.Value = value;
-                existing.ContextDataType = type;
-                existing.ContextDataTypeId = type.Id;
+                existing.ContextDataType = contextDataType;
+                existing.ContextDataTypeId = contextDataType.Id;
             }
             else {
                 context.ContextData.Add(new Model.ContextData {
@@ -145,12 +166,10 @@ namespace DataAccess.Repository {
                     Value = value,
                     Context = context,
                     ContextId = context.Id,
-                    ContextDataType = type,
-                    ContextDataTypeId = type.Id
+                    ContextDataType = contextDataType,
+                    ContextDataTypeId = contextDataType.Id
                 });
             }
         }
-
-
     }
 }

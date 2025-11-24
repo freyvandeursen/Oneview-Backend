@@ -13,8 +13,10 @@ namespace BusinessLogic.Service {
             return await _fileServerRepository.GeneratePreSignedUrlAsync(fileKey);
         }
 
-        public async Task SyncFileServerAndDatabaseByCustomerIdAsync(string customerId) {
-            await _fileServerRepository.SyncFileServerAndDatabaseByCustomerIdAsync(customerId);
-        }
+
+
+
+
+
     }
 }

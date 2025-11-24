@@ -14,6 +14,8 @@ namespace BusinessLogic {
             services.AddScoped<IContextService, ContextService>();
             services.AddScoped<ILabelService, LabelService>();
             services.AddScoped<IContactService, ContactService>();
+
+            services.AddHostedService<ContextSyncJob>();
             return services;
         }
 

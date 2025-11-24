@@ -12,17 +12,6 @@ namespace OneView_API.Controllers {
             _fileServerSerice = fileServerSerice;
         }
 
-        [HttpGet("{cusomterId}/sync")]
-        public async Task<ActionResult> SyncFileServerAndDatabaseByCustomerIdAsync(string cusomterId) {
-            try {
-                await _fileServerSerice.SyncFileServerAndDatabaseByCustomerIdAsync(cusomterId);
-                return Ok("Succesfully synced");
-            }
-            catch (Exception) {
-                return StatusCode(500, "Error fetching files.");
-            }
-        }
-
         [HttpPost("presigned-url")]
         public async Task<ActionResult<string>> GeneratePreSignedUrlAsync([FromQuery] string fileKey) {
             try {
