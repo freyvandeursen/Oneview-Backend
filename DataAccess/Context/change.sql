@@ -498,6 +498,21 @@ UPDATE vw_Label
 COMMIT TRAN
 
 #18
+-- Issue: 50
+CREATE TABLE Users(
+    Id int PRIMARY KEY IDENTITY(1,1),
+    Username NVARCHAR(255) UNIQUE NOT NULL,
+    [Password] NVARCHAR(255) NOT NULL,
+    [Role] NVARCHAR(255) NOT NULL
+);
+
+#19
+-- Issue: 50
+INSERT INTO Users(Username, [Password], [Role])
+VALUES
+('user','pass','USER');
+
+#20
 -- Issue: 120
 ALTER TRIGGER trg_vw_Label_Insert
 ON vw_Label
@@ -602,7 +617,7 @@ BEGIN
     WHERE Id = @LabelId;
 END;
 
-#19
+#21
 -- Issue: 120
 ALTER TRIGGER [dbo].[trg_vw_Label_Update]
 ON [dbo].[vw_Label]
@@ -722,3 +737,9 @@ BEGIN
             VALUES (@LabelId, @ContextId, @Value);
         END
 END;
+
+#22
+-- Issue: 50
+INSERT INTO Users(Username, [Password], [Role])
+VALUES
+('admin','adminpass','ADMIN');
