@@ -1,24 +1,32 @@
 name: Build
 
 on:
-    pull_request:
-        types: [opened, synchronize, reopened]
+  pull_request:
+    types: [opened, synchronize, reopened]
 
 jobs:
-    build:
-        runs-on: ubuntu-latest
-        steps:
-            - uses: actions/checkout@v4
-
-            - name: Setup .NET SDK
-              uses: actions/setup-dotnet@v3
-              with:
-                  dotnet-version: "9.0.x"
-
-            - name: Restore dependencies
-              run: dotnet restore
-            - name: Build project
-              run: dotnet build --configuration Release
-
-            - name: Run tests
-              run: dotnet test
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Log in to ghcr.io
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets.TOKEN }}
+      - name: Start Docker Compose services
+        run: |
+          docker-compose up -d
+      - name: Wait for SQL Server to be ready
+        run: sleep 10
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v3
+        with:
+          dotnet-version: "9.0.x"
+      - name: Restore dependencies
+        run: dotnet restore
+      - name: Build project
+        run: dotnet build --configuration Release
+      - name: Run tests
+        run: dotnet test
