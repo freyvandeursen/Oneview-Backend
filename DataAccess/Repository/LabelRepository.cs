@@ -65,6 +65,5 @@ namespace DataAccess.Repository {
                     select l).ToListAsync();
             return labels.ToDtoList();
         }
-
     }
 }

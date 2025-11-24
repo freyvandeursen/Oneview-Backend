@@ -4,27 +4,23 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Swashbuckle.AspNetCore.Annotations;
 
-namespace OneView_API.Controllers
-{
+namespace OneView_API.Controllers {
     /// <summary>
     /// Manages labels and their relationships with customers and context items.
     /// </summary>
     [Route("[controller]")]
     [ApiController]
-    public class LabelController : BaseApiController
-    {
+    public class LabelController : BaseApiController {
         private readonly ILabelService _labelService;
         private readonly ILogger<LabelController> _logger;
 
-        public LabelController(ILabelService labelService, ILogger<LabelController> logger)
-        {
+        public LabelController(ILabelService labelService, ILogger<LabelController> logger) {
             _labelService = labelService;
             _logger = logger;
         }
 
         // Vi samler al logging i en simpel helper for mere laesbar kode
-        private IActionResult ServerError(Exception ex, string actionName)
-        {
+        private IActionResult ServerError(Exception ex, string actionName) {
             _logger.LogError(ex, "[ERROR] {ActionName}: {Exception}", actionName, ex);
             return Problem(
                 "Internal Server Error",
@@ -40,15 +36,12 @@ namespace OneView_API.Controllers
         [SwaggerResponse(StatusCodes.Status400BadRequest, "Invalid customerId")]
         [SwaggerResponse(StatusCodes.Status404NotFound, "No labels found")]
         [SwaggerResponse(StatusCodes.Status500InternalServerError, "Server error")]
-        public async Task<IActionResult> GetAllLabelsByCustomerId(string customerId)
-        {
-            if (string.IsNullOrWhiteSpace(customerId))
-            {
+        public async Task<IActionResult> GetAllLabelsByCustomerId(string customerId) {
+            if (string.IsNullOrWhiteSpace(customerId)) {
                 return BadRequest("customerId is required.");
             }
 
-            try
-            {
+            try {
                 var labels = await _labelService.GetAllLabelsByCustomerIdAsync(customerId);
 
                 return labels?.Any() != true
@@ -56,14 +49,13 @@ namespace OneView_API.Controllers
                         "No Labels Found",
                         $"No labels exist for customer ID '{customerId}'.",
                         StatusCodes.Status404NotFound
-                    )
-                    : Ok(labels);
+                    ): Ok(labels);
             }
             catch (Exception ex)
             {
                 return ServerError(ex, nameof(GetAllLabelsByCustomerId));
             }
-        }
+}
 
         [HttpGet("context/{contextId}")]
         [Authorize]
@@ -97,7 +89,7 @@ namespace OneView_API.Controllers
         [SwaggerOperation(Summary = "Creates a new label")]
         public async Task<IActionResult> CreateNewLabel([FromBody] DTOLabelNew labelDtoNew)
         {
-            if (labelDtoNew == null || string.IsNullOrWhiteSpace(labelDtoNew.Name))
+            if (labelDtoNew == null || string.IsNullOrWhiteSpace(labelDtoNew.Name)) 
             {
                 return Problem(
                     "Invalid Input",
@@ -107,14 +99,14 @@ namespace OneView_API.Controllers
             }
 
             try
-            {
+            {   
                 var labelDto = new DTOLabel
                 {
                     CustomerId = labelDtoNew.CustomerId,
                     ContextId = labelDtoNew.ContextId,
                     Name = labelDtoNew.Name,
                     Description = labelDtoNew.Description,
-                    Value = labelDtoNew.Value,
+                    Value = labelDtoNew.Value
                 };
 
                 var created = await _labelService.CreateNewLabelAsync(labelDto);
@@ -144,13 +136,11 @@ namespace OneView_API.Controllers
             try
             {
                 var updated = await _labelService.UpdateLabelAsync(labelDto);
-                return updated
-                    ? Ok(true)
-                    : Problem(
-                        "Label Not Found",
-                        "The label to update could not be found or updated.",
-                        StatusCodes.Status404NotFound
-                    );
+                return updated ? Ok(true) : Problem(
+                    "Label Not Found",
+                    "The label to update could not be found or updated.",
+                    StatusCodes.Status404NotFound
+                );
             }
             catch (Exception ex)
             {
@@ -159,29 +149,26 @@ namespace OneView_API.Controllers
         }
 
         [HttpDelete]
-        [Authorize]
         [SwaggerOperation(Summary = "Deletes a label and all its relations")]
         public async Task<IActionResult> DeleteLabel([FromBody] DTOLabel labelDto)
         {
-            if (labelDto == null)
-            {
+            if (labelDto == null) 
+            { 
                 return Problem(
                     "Invalid Payload",
                     "Label DTO required.",
                     StatusCodes.Status400BadRequest
-                );
+                );        
             }
 
             try
             {
                 var deleted = await _labelService.DeleteLabelAsync(labelDto);
-                return deleted
-                    ? Ok()
-                    : Problem(
-                        "Label Not Found",
-                        "The label could not be deleted because it does not exist or has already been removed.",
-                        StatusCodes.Status404NotFound
-                    );
+                return deleted ? Ok() : Problem(
+                    "Label Not Found",
+                    "The label could not be deleted because it does not exist or has already been removed.",
+                    StatusCodes.Status404NotFound
+                );
             }
             catch (Exception ex)
             {

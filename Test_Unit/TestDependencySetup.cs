@@ -1,8 +1,10 @@
-﻿using DataAccess.Context;
+﻿using DataAccess;
+using DataAccess.Context;
 using DataAccess.Interface;
 using DataAccess.Repository;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+
 
 namespace Test_Unit
 {
@@ -12,21 +14,30 @@ namespace Test_Unit
         {
             var services = new ServiceCollection();
 
-            //db
+            //Database connection
             services.AddDbContext<Database>(options =>
-            options.UseInMemoryDatabase(Guid.NewGuid().ToString()));
+                options.UseSqlServer("Server = localhost; Database = OneViewTest; User Id = OneViewApp; Password = LiC8ri7NVyQj8kifxuwJ; Encrypt = True; TrustServerCertificate = True; "));
 
-            //logger
+            //Create logging
             services.AddLogging();
 
-            //repos
+            //DataAccess services
+            services.AddLogging();
             services.AddScoped<ICustomerRepository, CustomerRepository>();
             services.AddScoped<IUserRepository, UserRepository>();
+            services.AddScoped<IHealthRepository, HealthRepository>();
+            services.AddScoped<IFileServerRepository, FileServerRepository>();
+            services.AddScoped<IContextRepository, ContextRepository>();
             services.AddScoped<ILabelRepository, LabelRepository>();
-
             services.AddScoped<IContactRepository, ContactRepository>();
 
-            return services.BuildServiceProvider();
+            //Build service provider
+            var provider = services.BuildServiceProvider();
+
+            //Deploy database updates
+            DependencyInjection.ApplyDatabaseUpdates(provider);
+
+            return provider;
         }
     }
 }

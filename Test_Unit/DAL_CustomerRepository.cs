@@ -9,9 +9,10 @@ namespace Test_Unit {
         private ICustomerRepository customerRepository;
 
         [SetUp]
-        public void SetUp() {
+        public async Task SetUp() {
             var serviceProvider = TestDependencySetup.BuildServiceProvider();
             customerRepository = serviceProvider.GetRequiredService<ICustomerRepository>();
+            await TestHelpers.ResetDatabaseWithChangeSql(serviceProvider);
         }
 
         [Test]
@@ -70,6 +71,7 @@ namespace Test_Unit {
             customerRepository.AddCustomer(customer2);
             //Act
             var retrievedCustomer = customerRepository.GetCustomerById("CUST102");
+
             //Assert       
             retrievedCustomer.Should().NotBeNull();
             retrievedCustomer.CustomerId.Should().Be("CUST102");
@@ -108,18 +110,19 @@ namespace Test_Unit {
             customerRepository.AddCustomer(customer2);
             //Act
             var customers = customerRepository.GetCustomers();
+            var selectedCustomers = 
+                from c in customers let v = c.CustomerId! where v is "CUST101" or "CUST102" select c;
 
             //Assert
-            customers.Should().HaveCount(2);
-            customers[0].Should().NotBeNull();
+            selectedCustomers.Should().HaveCount(2);
         }
 
         [Test]
-        public void GetCustomers_NoCustomers_ShouldReturnNull() {
+        public void GetCustomers_ShouldMatchChangeSql() {
             //Act
             var customers = customerRepository.GetCustomers();
             //Assert
-            customers.Should().BeNull();
+            _ = customers!.Count.Should().Be(3);
         }
 
         [Test]

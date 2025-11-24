@@ -11,10 +11,11 @@ namespace Test_Unit {
         private IContactRepository contactRepository;
 
         [SetUp]
-        public void SetUp() {
+        public async Task SetUp() {
             var serviceProvider = TestDependencySetup.BuildServiceProvider();
             customerRepository = serviceProvider.GetRequiredService<ICustomerRepository>();
             contactRepository = serviceProvider.GetRequiredService<IContactRepository>();
+            await TestHelpers.ResetDatabaseWithChangeSql(serviceProvider);
         }
 
         [Test]

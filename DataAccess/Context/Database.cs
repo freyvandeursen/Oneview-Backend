@@ -62,8 +62,9 @@ namespace DataAccess.Context {
 
             modelBuilder.Entity<Label>(entity =>
             {
-                entity.ToTable("vw_Label");
-                entity.HasKey(e => e.Id);
+                entity.HasNoKey();
+                entity.ToView("vw_Label");
+
                 entity.Property(e => e.Id).HasColumnName("Id");
                 entity.Property(e => e.CustomerId).HasColumnName("CustomerId");
                 entity.Property(e => e.ContextId).HasColumnName("ContextId");

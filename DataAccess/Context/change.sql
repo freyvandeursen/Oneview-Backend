@@ -1,5 +1,6 @@
 #1
 -- Issue: 39
+DROP TABLE IF EXISTS Versions;
 CREATE TABLE Versions (
 Id int PRIMARY KEY IDENTITY(1,1),
 VersionNo int UNIQUE NOT NULL,
@@ -739,6 +740,18 @@ BEGIN
 END;
 
 #22
+-- Issue: 120
+BEGIN TRAN
+    INSERT INTO Context(fk_CustomerId,fk_ContextTypeId,[Name])
+    VALUES
+    (2,1,'Testing Context');
+
+    INSERT INTO ContextData(fk_ContextId,fk_ContextDataTypeId,KeyName,[Value])
+    VALUES
+    (1,1,'Context Data','Context Data Value');
+COMMIT TRAN;
+
+#23
 -- Issue: 50
 INSERT INTO Users(Username, [Password], [Role])
 VALUES
