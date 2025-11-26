@@ -1,5 +1,7 @@
-namespace DataAccess.Model {
-    internal class Context {
+namespace DataAccess.Model
+{
+    internal class Context
+    {
         public int Id { get; set; }
         public int? CustomerId { get; set; }
         public Customer? Customer { get; set; }
